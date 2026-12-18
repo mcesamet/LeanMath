@@ -1,0 +1,21 @@
+LeanMath Studio  |  Probability workspace
+
+Open Studio.cmd        Start the Docker service and open the workspace.
+                       http://127.0.0.1:3210
+Stop Studio.cmd        Stop the service. Saved projects stay in local\workspace.
+Build Studio.cmd       Rebuild the Docker image after changing Studio source.
+Studio Local.cmd       Start a local development server instead of Docker.
+                       Stop Docker Studio first to free port 3210.
+
+Choose New project, use the Binomial blueprint and set trials to 12,
+successes to 6 and probability to 0.5. Save and verify, then run checks.
+The numerical result can be compared with 231/1024 in Lean.
+
+Open LeanMath.cmd      Open the portable Lean editor and Playground.lean.
+Lean Terminal.cmd      Open a terminal using this project's local Lean 4.37.0.
+Check Project.cmd      Test algorithms and proofs.
+Check Mathlib.cmd      Check Mathlib and an example probability proof.
+Build Native.cmd       Build and test the standalone algorithms.exe.
+
+See README.md for the full guide. This Desktop may sync through OneDrive.
+Keep the local files available for offline use. Docker manages its own images.

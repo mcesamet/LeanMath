@@ -1,0 +1,1116 @@
+'use client'
+import { useState, useEffect, useRef, ReactNode } from 'react'
+import {
+  FolderOpen,
+  Blocks,
+  ShieldCheck,
+  Layers3,
+  Cpu,
+  BookOpen,
+  PanelLeft,
+  ChevronRight,
+  Search,
+  CircleHelp,
+  Plus,
+  ArrowUpRight,
+  Clock3,
+  Ellipsis,
+  LayoutGrid,
+  List,
+  SlidersHorizontal,
+  ArrowDown,
+  Check,
+  CheckCircle2,
+  Circle,
+  CircleDashed,
+  Pin,
+  Trash2,
+  Copy,
+  X,
+  Download,
+  Play,
+  ArrowRight,
+  FileText,
+  RotateCcw,
+  Activity,
+  Settings2,
+  Menu,
+  ArrowLeft,
+} from 'lucide-react'
+import katex from 'katex'
+import { Project, Workspace, models, compute, checks, format } from '../lib/models'
+import { Graph } from './Graph'
+
+const titles = [
+  'Projects',
+  'Algorithm creator',
+  'Algorithm verifier',
+  'Blueprints',
+  'LeanMathEngine',
+  'References',
+  'Left to solve',
+  'Workspace settings',
+]
+const icons = [FolderOpen, Blocks, ShieldCheck, Layers3, Cpu, BookOpen, CircleDashed, Settings2]
+const status = (p: Project) => (p.checked ? 'Checked' : p.tasks.length ? 'In progress' : 'Draft')
+const date = (p: Project) =>
+  p.changed
+    ? new Date(p.changed).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : 'Starter'
+function Formula({ i }: { i: number }) {
+  return (
+    <div
+      className="formula"
+      dangerouslySetInnerHTML={{
+        __html: katex.renderToString(models[i].tex, { displayMode: true, throwOnError: false }),
+      }}
+    />
+  )
+}
+function Badge({ p }: { p: Project }) {
+  const Icon = p.checked ? CheckCircle2 : p.tasks.length ? Activity : CircleDashed
+  return (
+    <span className="badge">
+      <Icon size={13} />
+      {status(p)}
+    </span>
+  )
+}
+function download(name: string, value: string) {
+  const url = URL.createObjectURL(new Blob([value], { type: 'text/plain' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+function Dialog({
+  title,
+  close,
+  children,
+}: {
+  title: string
+  close: () => void
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current!
+    d.showModal()
+    return () => d.close()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close()
+      }}
+    >
+      <div className="box">
+        <div className="row">
+          <h2>{title}</h2>
+          <button className="icon" aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+export default function Studio({ initial }: { initial: Workspace }) {
+  const [db, setDb] = useState(initial),
+    [page, setPage] = useState(0),
+    [id, setId] = useState(initial.pin)
+  const [modal, setModal] = useState(''),
+    [query, setQuery] = useState(''),
+    [filter, setFilter] = useState('All'),
+    [grid, setGrid] = useState(false),
+    [old, setOld] = useState(false)
+  const [name, setName] = useState(''),
+    [blue, setBlue] = useState(0),
+    [task, setTask] = useState(''),
+    [inputs, setInputs] = useState<string[]>([]),
+    [notes, setNotes] = useState('')
+  const [compact, setCompact] = useState(false),
+    [mobile, setMobile] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [message, setMessage] = useState('')
+  const projects = db.projects,
+    p = projects.find((v) => v.id === id) || projects[0],
+    pin = projects.find((v) => v.id === db.pin)
+  const queue = projects
+    .flatMap((v) => v.tasks.map((t, i) => ({ ...t, i, v })))
+    .filter((t) => !t.done)
+  const shown = projects
+    .filter((v) => filter === 'All' || status(v) === filter)
+    .sort((a, b) => (old ? a.changed - b.changed : b.changed - a.changed))
+  const go = (i: number, v = p, force = false) => {
+    if (
+      !force &&
+      page === 1 &&
+      p &&
+      (notes !== p.notes || inputs.join() !== p.args.join()) &&
+      !window.confirm('Discard unsaved changes to this model?')
+    )
+      return
+    setModal('')
+    setQuery('')
+    setPage(i)
+    setMobile(false)
+    setTask('')
+    setError('')
+    setMessage('')
+    if (v) {
+      setId(v.id)
+      setInputs(v.args.map(String))
+      setNotes(v.notes)
+    }
+    window.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    go(
+      0,
+      projects.find((v) => v.id === db.pin),
+    )
+    const keys = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setQuery('')
+        setModal('Search workspace')
+      }
+      if (e.key === 'Escape') setMobile(false)
+    }
+    window.addEventListener('keydown', keys)
+    return () => window.removeEventListener('keydown', keys)
+  }, [])
+  useEffect(() => {
+    if (!p || page !== 1 || (notes === p.notes && inputs.join() === p.args.join())) return
+    const prompt = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = true
+    }
+    window.addEventListener('beforeunload', prompt)
+    return () => window.removeEventListener('beforeunload', prompt)
+  }, [page, notes, inputs, p])
+  const popup = (s: string) => {
+    setQuery('')
+    setError('')
+    setModal(s)
+  }
+  const create = (m = 1) => {
+    setBlue(m)
+    setName('')
+    popup('New project')
+  }
+  async function commit(next: Workspace, after: () => void) {
+    if (busy) return
+    setError('')
+    setBusy(true)
+    try {
+      const res = await fetch('/api/workspace', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-LeanMath': 'studio' },
+        body: JSON.stringify(next),
+      })
+      if (!res.ok) {
+        setError(
+          res.status === 409
+            ? 'Another session saved changes. Reload before editing.'
+            : 'Save failed. Check the workspace and input limits.',
+        )
+        return
+      }
+      const { rev } = await res.json()
+      setDb({ ...next, rev })
+      after()
+    } catch {
+      setError('Cannot reach the local workspace. Check your connection and retry.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  function update(v: Project, patch: Partial<Project>, after = () => {}) {
+    const changed = { ...v, ...patch, changed: Date.now() }
+    return commit({ ...db, projects: projects.map((x) => (x.id === v.id ? changed : x)) }, after)
+  }
+  function add(v: Project) {
+    commit({ ...db, projects: [v, ...projects], pin: v.id }, () => {
+      go(1, v)
+      setFilter('All')
+    })
+  }
+  const toggle = (v: Project, i: number) =>
+    update(v, { tasks: v.tasks.map((t, j) => (i === j ? { ...t, done: !t.done } : t)) })
+  const nav = (i: number) => {
+    const Icon = icons[i]
+    return (
+      <button
+        key={i}
+        title={titles[i]}
+        aria-current={page === i ? 'page' : undefined}
+        className={'nav ' + (page === i ? 'selected' : '')}
+        onClick={() => go(i)}
+      >
+        <Icon />
+        <span>{titles[i]}</span>
+      </button>
+    )
+  }
+  const preview = (v: Project) => (
+    <span className="thumb">
+      <Graph model={v.model} args={v.args} mini />
+    </span>
+  )
+  const menu = (v: Project) => (
+    <button
+      className="icon"
+      aria-label={'Actions for ' + v.name}
+      onClick={() => {
+        setId(v.id)
+        popup('Project actions')
+      }}
+    >
+      <Ellipsis />
+    </button>
+  )
+  const m = p?.model ?? 0,
+    model = models[m],
+    args = inputs.map((x) => (x.trim() ? Number(x) : NaN)),
+    out = compute(m, args)
+  const dirty = p && (notes !== p.notes || inputs.join() !== p.args.join())
+  function saveEditor(i: number) {
+    if (out === null) return
+    const patch = { args, notes, checked: args.join() === p.args.join() ? p.checked : false }
+    update(p, patch, () => {
+      go(i, { ...p, ...patch }, true)
+      setMessage('Changes saved')
+    })
+  }
+  const picker = p && (
+    <label className="picker">
+      <select
+        aria-label="Current project"
+        value={p.id}
+        onChange={(e) =>
+          go(
+            page,
+            projects.find((v) => v.id === e.target.value),
+          )
+        }
+      >
+        {projects.map((q) => (
+          <option key={q.id} value={q.id}>
+            {q.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  const field = (
+    <form
+      className="addtask"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (task.trim())
+          update(p, { tasks: [...p.tasks, { text: task.trim(), done: false }] }, () => setTask(''))
+      }}
+    >
+      <input
+        aria-label="Problem statement"
+        placeholder="Add an open problem"
+        maxLength={140}
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+      />
+      <button disabled={!task.trim() || busy} aria-label="Add problem">
+        <Plus />
+      </button>
+    </form>
+  )
+  const tasks = (v: Project) => (
+    <>
+      {v.tasks.map((t, i) => (
+        <div className="task" key={i}>
+          <button
+            disabled={busy}
+            onClick={() => toggle(v, i)}
+            aria-label={(t.done ? 'Reopen ' : 'Resolve ') + t.text}
+          >
+            {t.done ? <CheckCircle2 /> : <Circle />}
+            <span className={t.done ? 'strike' : ''}>{t.text}</span>
+          </button>
+        </div>
+      ))}
+    </>
+  )
+  function source(v: Project) {
+    const type = models[v.model]
+    if (v.model === 1) {
+      const [n, k, prob] = v.args
+      const [part, exp = '0'] = prob.toString().split('e'),
+        d = (part.split('.')[1] || '').length - Number(exp)
+      const num = BigInt(part.replace('.', '')) * 10n ** BigInt(Math.max(0, -d)),
+        den = 10n ** BigInt(Math.max(d, 0))
+      download(
+        'Experiment.lean',
+        'import LeanMath.Probability\nopen LeanMath.Probability\n\n#eval exactly ' +
+          n +
+          ' ' +
+          k +
+          ' ' +
+          num +
+          ' ' +
+          den +
+          '\n',
+      )
+    } else
+      download(
+        'model.json',
+        JSON.stringify(
+          {
+            ...v,
+            formula: type.tex,
+            values: Object.fromEntries(type.params.map((s, i) => [s, v.args[i]])),
+          },
+          null,
+          2,
+        ),
+      )
+  }
+  const empty = (
+    <section className="empty">
+      <FolderOpen />
+      <h2>No projects here</h2>
+      {filter !== 'All' && page === 0 ? (
+        <button onClick={() => setFilter('All')}>Clear filters</button>
+      ) : (
+        <button onClick={() => create()}>Create a project</button>
+      )}
+    </section>
+  )
+  return (
+    <div className={'app ' + (compact ? 'compact ' : '') + (mobile ? 'mobile' : '')}>
+      {mobile && (
+        <button
+          className="shade"
+          aria-label="Dismiss navigation"
+          onClick={() => setMobile(false)}
+        />
+      )}
+      <aside>
+        <button className="brand" onClick={() => go(0)}>
+          <svg viewBox="0 0 40 40" fill="currentColor" stroke="none">
+            <path d="M1 33 15 6h6L7 33zm10 0L25 6h6L17 33zm10 0 9-17 8 17z" />
+          </svg>
+          <b>LeanMath</b>
+        </button>
+        <nav>
+          <div className="cap">Workspace</div>
+          {[0, 1, 2, 3].map(nav)}
+          <div className="cap">Resources</div>
+          {[4, 5].map(nav)}
+          <div className="queue">
+            <button className="cap" aria-label="Left to solve" onClick={() => go(6)}>
+              Left to solve <span className="count">{queue.length}</span>
+            </button>
+            {queue.slice(0, 3).map(({ text, i, v }) => (
+              <button className="problem" key={v.id + i} title={text} onClick={() => go(6, v)}>
+                <Circle />
+                <span>{text}</span>
+              </button>
+            ))}
+            <button className="link" onClick={() => go(6)}>
+              View all <ArrowRight />
+            </button>
+          </div>
+        </nav>
+        <div className="sidebottom">
+          {nav(7)}
+          <div className="identity">
+            <span>LM</span>
+            <div>
+              <b>Local workspace</b>
+              <small>Lean 4.37.0</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div className="main">
+        <header>
+          <button
+            className="icon desktop"
+            aria-label="Toggle sidebar"
+            onClick={() => setCompact(!compact)}
+          >
+            <PanelLeft />
+          </button>
+          <button className="icon hamburger" aria-label="Menu" onClick={() => setMobile(true)}>
+            <Menu />
+          </button>
+          <span className="divider" />
+          <button className="crumb" onClick={() => go(0)}>
+            Workspace
+          </button>
+          <ChevronRight className="chev" />
+          <strong>{titles[page]}</strong>
+          <button className="find" onClick={() => popup('Search workspace')}>
+            <Search />
+            <span>Search</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button className="icon help" aria-label="Help" onClick={() => popup('Workspace guide')}>
+            <CircleHelp />
+          </button>
+        </header>
+        <main>
+          <div className="row heading">
+            <h1>{titles[page]}</h1>
+            {page === 0 ? (
+              <button className="black" onClick={() => create()}>
+                <Plus />
+                New project
+              </button>
+            ) : (
+              [1, 2, 6].includes(page) && picker
+            )}
+          </div>
+          {error && !modal && <div role="alert">{error}</div>}
+          {message && <p role="status">{message}</p>}
+          {page === 0 && (
+            <>
+              {pin && (
+                <section className="hero">
+                  <div className="copy">
+                    <div className="eyebrow">
+                      <Pin />
+                      Pinned project
+                    </div>
+                    <h2>{pin.name}</h2>
+                    <p>{pin.notes || models[pin.model].note}</p>
+                    <button onClick={() => go(1, pin)}>
+                      Open project <ArrowUpRight />
+                    </button>
+                  </div>
+                  <div className="art">
+                    <Graph model={pin.model} args={pin.args} />
+                  </div>
+                </section>
+              )}
+              <div className="row subhead">
+                <h2>
+                  {filter === 'All' ? 'All projects' : filter}{' '}
+                  <span className="count">{shown.length}</span>
+                </h2>
+                <div className="controls">
+                  <button className="filter" onClick={() => popup('Filter projects')}>
+                    <SlidersHorizontal />
+                    Filter{filter !== 'All' ? ' · 1' : ''}
+                  </button>
+                  <div className="switch">
+                    {[List, LayoutGrid].map((Icon, i) => (
+                      <button
+                        key={i}
+                        aria-label={i ? 'Grid view' : 'List view'}
+                        aria-pressed={grid === !!i}
+                        onClick={() => setGrid(!!i)}
+                      >
+                        <Icon />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              {!shown.length ? (
+                empty
+              ) : grid ? (
+                <div className="cards">
+                  {shown.map((v) => (
+                    <article key={v.id}>
+                      <div className="row">
+                        {preview(v)}
+                        {menu(v)}
+                      </div>
+                      <button className="cardname" onClick={() => go(1, v)}>
+                        {v.name}
+                      </button>
+                      <p>{v.notes}</p>
+                      <Badge p={v} />
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="table" role="table" aria-label="Projects">
+                  <div className="tr thead" role="row">
+                    <span>Project name</span>
+                    <span>Category</span>
+                    <span>Status</span>
+                    <button onClick={() => setOld(!old)}>
+                      Modified <ArrowDown style={{ transform: old ? 'rotate(180deg)' : '' }} />
+                    </button>
+                    <span />
+                  </div>
+                  {shown.map((v) => (
+                    <div key={v.id} className="tr" role="row">
+                      <button className="project" onClick={() => go(1, v)}>
+                        {preview(v)}
+                        <b>{v.name}</b>
+                        {v.id === db.pin && <Pin />}
+                      </button>
+                      <span>{models[v.model].type}</span>
+                      <span>
+                        <Badge p={v} />
+                      </span>
+                      <span>{date(v)}</span>
+                      {menu(v)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {[1, 2, 6].includes(page) && !p && empty}
+          {page === 1 && p && (
+            <div className="columns">
+              <section>
+                <div className="row">
+                  <h2>{model.name}</h2>
+                  <button className="plain" onClick={() => go(3)}>
+                    Blueprints <ArrowRight />
+                  </button>
+                </div>
+                <Formula i={m} />
+                <p>{model.note}</p>
+                {model.params.map((s, i) => (
+                  <label key={s}>
+                    {s}
+                    <input
+                      type="number"
+                      step="any"
+                      value={inputs[i] ?? ''}
+                      onChange={(e) => {
+                        setMessage('')
+                        setInputs(inputs.map((q, j) => (j === i ? e.target.value : q)))
+                      }}
+                    />
+                  </label>
+                ))}
+                <label>
+                  Research notes
+                  <textarea
+                    rows={3}
+                    maxLength={5000}
+                    value={notes}
+                    onChange={(e) => {
+                      setNotes(e.target.value)
+                      setMessage('')
+                    }}
+                  />
+                </label>
+                <div className="actions">
+                  <button disabled={!dirty} onClick={() => go(1, p, true)}>
+                    <RotateCcw />
+                    Reset
+                  </button>
+                  <button
+                    className="black"
+                    disabled={busy || out === null || !dirty}
+                    onClick={() => saveEditor(1)}
+                  >
+                    Save changes
+                  </button>
+                </div>
+              </section>
+              <div className="stack">
+                <section>
+                  <div className="eyebrow">Live preview</div>
+                  {out === null ? (
+                    <p role="alert">
+                      Enter valid values within the model domain. Inputs are limited to a magnitude
+                      of one million.
+                    </p>
+                  ) : (
+                    <>
+                      <Graph model={m} args={args} />
+                      <div className="row">
+                        <span>{model.type === 'Continuous' ? 'Density' : 'Probability'}</span>
+                        <strong className="number">{format(out)}</strong>
+                      </div>
+                      <p>
+                        Shape preview ·{' '}
+                        {m === 0
+                          ? 'Standard axes, correlation limited to ±0.98 for display.'
+                          : m === 1 && args[0] > 80
+                            ? 'Sampled at 81 points.'
+                            : 'Scaled to fit.'}
+                      </p>
+                    </>
+                  )}
+                  <button
+                    disabled={out === null || busy}
+                    onClick={() => (dirty ? saveEditor(2) : go(2))}
+                  >
+                    <ShieldCheck />
+                    {dirty ? 'Save and verify' : 'Open verifier'}
+                  </button>
+                </section>
+                <section>
+                  <h2>Left to solve</h2>
+                  {tasks(p)}
+                  {field}
+                </section>
+              </div>
+            </div>
+          )}
+          {page === 2 && p && (
+            <div className="columns">
+              <section>
+                <div className="eyebrow">Numerical verification</div>
+                <h2>{p.name}</h2>
+                <Formula i={m} />
+                {model.params.map((s, i) => (
+                  <div className="line" key={s}>
+                    <span>{s}</span>
+                    <b>{p.args[i]}</b>
+                  </div>
+                ))}
+                <div className="actions">
+                  <button onClick={() => go(1)}>
+                    <ArrowLeft />
+                    Edit
+                  </button>
+                  <button
+                    className="black"
+                    disabled={busy}
+                    onClick={() => {
+                      const ok = checks(m, p.args).every((t) => t.pass)
+                      update(p, { checked: ok }, () =>
+                        setMessage(
+                          ok
+                            ? 'All numerical checks passed.'
+                            : 'Some checks failed. Review parameters.',
+                        ),
+                      )
+                    }}
+                  >
+                    <Play />
+                    Run checks
+                  </button>
+                </div>
+              </section>
+              <section>
+                <h2>Check results</h2>
+                <p>
+                  These tests evaluate the saved inputs using floating-point arithmetic. Passing
+                  them does not establish a formal proof.
+                </p>
+                {checks(m, p.args).map((t) => (
+                  <div key={t.name} className="line">
+                    <span>{t.name}</span>
+                    <b>
+                      {p.checked || message.startsWith('Some checks')
+                        ? t.pass
+                          ? 'Passed'
+                          : 'Failed'
+                        : 'Pending'}
+                    </b>
+                  </div>
+                ))}
+                <p>
+                  Identity tolerance is 10⁻⁹ times the larger of one and the compared magnitudes.
+                </p>
+                <button onClick={() => source(p)}>
+                  <Download />
+                  {m === 1 ? 'Export Lean experiment' : 'Export model JSON'}
+                </button>
+                {m === 1 && (
+                  <p>
+                    Save Experiment.lean in Project and run{' '}
+                    <code>lake env lean Experiment.lean</code> to compute the exact rational mass.
+                  </p>
+                )}
+              </section>
+            </div>
+          )}
+          {(page === 3 || page === 5) && (
+            <>
+              <input
+                className="searchfield"
+                value={query}
+                placeholder={page === 3 ? 'Find a blueprint' : 'Find a formula or theorem'}
+                aria-label="Filter library"
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <div className="cards library">
+                {models.map(
+                  (item, i) =>
+                    (item.name + ' ' + item.type + ' ' + item.note)
+                      .toLowerCase()
+                      .includes(query.toLowerCase()) && (
+                      <article key={i}>
+                        <div className="eyebrow">{item.type}</div>
+                        <h2>{item.name}</h2>
+                        {page === 3 ? <Graph model={i} args={item.init} /> : <Formula i={i} />}
+                        <p>{item.note}</p>
+                        <div className="row">
+                          <button onClick={() => create(i)}>
+                            Use {page === 3 ? 'blueprint' : 'formula'}
+                            <ArrowRight />
+                          </button>
+                          {page === 5 && (
+                            <a
+                              target="_blank"
+                              rel="noreferrer"
+                              href={'https://mathworld.wolfram.com/' + item.source + '.html'}
+                            >
+                              MathWorld <ArrowUpRight />
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    ),
+                )}
+              </div>
+              {!models.some((item) =>
+                (item.name + ' ' + item.type + ' ' + item.note)
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+              ) && <p>No matching entries.</p>}
+            </>
+          )}
+          {page === 4 && (
+            <>
+              <section>
+                <div className="eyebrow">
+                  <Cpu />
+                  Engine v0.1 · Local evaluation
+                </div>
+                <h2>Probability models</h2>
+                <p>
+                  Run the six built-in models against the current project parameters. Binomial and
+                  Poisson calculations use log probabilities to avoid factorial overflow. Values use
+                  double precision and very small probabilities can round to zero.
+                </p>
+                <button
+                  className="black"
+                  disabled={!projects.length}
+                  onClick={() => {
+                    const start = performance.now()
+                    const ok = projects.filter((q) =>
+                      checks(q.model, q.args).every((t) => t.pass),
+                    ).length
+                    setMessage(
+                      ok +
+                        ' of ' +
+                        projects.length +
+                        ' project checks passed in ' +
+                        (performance.now() - start).toFixed(2) +
+                        ' ms on this device. Saved status is unchanged.',
+                    )
+                  }}
+                >
+                  <Play />
+                  Check all projects
+                </button>
+              </section>
+              <div className="cards engine">
+                {projects.map((v) => (
+                  <article key={v.id}>
+                    <div className="eyebrow">{models[v.model].name}</div>
+                    <h2>{v.name}</h2>
+                    <div className="number">{format(compute(v.model, v.args) ?? NaN)}</div>
+                    <div className="actions">
+                      <button onClick={() => go(2, v)}>Inspect</button>
+                      <button onClick={() => source(v)}>
+                        <Download />
+                        {v.model === 1 ? 'Lean' : 'JSON'}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+          {page === 6 && p && (
+            <>
+              <section>
+                <div className="row">
+                  <h2>{p.name}</h2>
+                  <button onClick={() => go(1)}>
+                    Open project <ArrowUpRight />
+                  </button>
+                </div>
+                {tasks(p)}
+                {field}
+              </section>
+              <div className="subhead">
+                <h2>Other projects</h2>
+              </div>
+              {projects
+                .filter((v) => v.id !== p.id && v.tasks.length > 0)
+                .map((v) => (
+                  <section className="other" key={v.id}>
+                    <button className="plain" onClick={() => go(6, v)}>
+                      {v.name} <ArrowUpRight />
+                    </button>
+                    {tasks(v)}
+                  </section>
+                ))}
+              {!projects.some((v) => v.id !== p.id && v.tasks.length > 0) && (
+                <p>No problems in other projects.</p>
+              )}
+            </>
+          )}
+          {page === 7 && (
+            <section>
+              <h2>Local workspace</h2>
+              <p>
+                Projects, notes and check results are saved in LeanMath/local/workspace. This
+                installation is designed for a single user on this computer.
+              </p>
+              <div className="line">
+                <span>Lean toolchain</span>
+                <b>4.37.0</b>
+              </div>
+              <div className="line">
+                <span>Mathlib</span>
+                <b>4.37.0</b>
+              </div>
+              <div className="line">
+                <span>Studio</span>
+                <b>0.1.0</b>
+              </div>
+              <div className="actions">
+                <button
+                  onClick={() => download('leanmath-workspace.json', JSON.stringify(db, null, 2))}
+                >
+                  <Download />
+                  Export workspace
+                </button>
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
+      {modal && (
+        <Dialog title={modal} close={() => setModal('')}>
+          {error && <p role="alert">{error}</p>}
+          {modal === 'New project' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (name.trim())
+                  add({
+                    name: name.trim(),
+                    model: blue,
+                    args: models[blue].init,
+                    id: crypto.randomUUID(),
+                    changed: Date.now(),
+                    checked: false,
+                    notes: '',
+                    tasks: [],
+                  })
+              }}
+            >
+              <label>
+                Project name
+                <input
+                  placeholder="Name your research project"
+                  required
+                  maxLength={88}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label>
+                Starting blueprint
+                <select value={blue} onChange={(e) => setBlue(Number(e.target.value))}>
+                  {models.map((q, i) => (
+                    <option key={i} value={i}>
+                      {q.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Formula i={blue} />
+              <p>{models[blue].note}</p>
+              <div className="actions">
+                <button type="button" onClick={() => setModal('')}>
+                  Cancel
+                </button>
+                <button disabled={!name.trim() || busy} className="black">
+                  Create project <ArrowRight />
+                </button>
+              </div>
+            </form>
+          )}
+          {modal === 'Search workspace' && (
+            <>
+              <input
+                ref={(n) => n?.focus()}
+                aria-label="Search workspace"
+                value={query}
+                placeholder="Search projects, problems or pages"
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <div className="results">
+                {[
+                  ...projects.map((v) => ({ s: v.name, i: 1, v })),
+                  ...queue.map((t) => ({ s: t.text, i: 6, v: t.v })),
+                  ...titles.map((s, i) => ({ s, i, v: p })),
+                ]
+                  .filter((t) => t.s.toLowerCase().includes(query.toLowerCase()))
+                  .map(({ s, i, v }, j) => (
+                    <button
+                      key={j}
+                      onClick={() => {
+                        setQuery('')
+                        go(i, v)
+                      }}
+                    >
+                      {s}
+                      <ChevronRight />
+                    </button>
+                  ))}
+                <p className="noresults">No matching entries.</p>
+              </div>
+            </>
+          )}
+          {modal === 'Filter projects' && (
+            <div className="results">
+              {['All', 'In progress', 'Checked', 'Draft'].map((t) => (
+                <button
+                  key={t}
+                  onClick={() => {
+                    setFilter(t)
+                    setModal('')
+                  }}
+                >
+                  {t}
+                  {filter === t && <Check />}
+                </button>
+              ))}
+            </div>
+          )}
+          {modal === 'Project actions' && p && (
+            <div className="results">
+              <p>{p.name}</p>
+              <button onClick={() => go(1)}>
+                Edit model
+                <Blocks />
+              </button>
+              <button
+                onClick={() => {
+                  setName(p.name)
+                  popup('Rename project')
+                }}
+              >
+                Rename
+                <FileText />
+              </button>
+              {p.id !== db.pin && (
+                <button
+                  disabled={busy}
+                  onClick={() => commit({ ...db, pin: p.id }, () => setModal(''))}
+                >
+                  Pin project
+                  <Pin />
+                </button>
+              )}
+              <button
+                disabled={busy}
+                onClick={() =>
+                  add({
+                    ...p,
+                    id: crypto.randomUUID(),
+                    name: p.name.slice(0, 80) + ' copy',
+                    changed: Date.now(),
+                  })
+                }
+              >
+                Duplicate
+                <Copy />
+              </button>
+              <button onClick={() => popup('Delete project')}>
+                Delete
+                <Trash2 />
+              </button>
+            </div>
+          )}
+          {modal === 'Rename project' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (name.trim()) update(p, { name: name.trim() }, () => setModal(''))
+              }}
+            >
+              <input
+                aria-label="Project name"
+                maxLength={88}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <button className="black" disabled={!name.trim() || busy}>
+                Save name
+              </button>
+            </form>
+          )}
+          {modal === 'Delete project' && (
+            <>
+              <p>Delete “{p.name}” and its open problems? This cannot be undone.</p>
+              <button
+                disabled={busy}
+                className="black"
+                onClick={() => {
+                  const other = projects.filter((v) => v.id !== p.id),
+                    pin = db.pin === p.id ? other[0]?.id || '' : db.pin
+                  commit({ ...db, projects: other, pin }, () => {
+                    setId(pin)
+                    setModal('')
+                  })
+                }}
+              >
+                Delete project
+              </button>
+            </>
+          )}
+          {modal === 'Workspace guide' && (
+            <>
+              <h3>Start with a blueprint</h3>
+              <p>
+                Choose a probability model, adjust its inputs, then save and run numerical checks.
+                The starter projects are editable examples. Pin any project from its actions menu.
+              </p>
+              <h3>Track a proof</h3>
+              <p>
+                Add open questions under Left to solve. Resolving a question records your progress.
+                It does not certify the proof.
+              </p>
+              <h3>Work in Lean</h3>
+              <p>
+                Use Open LeanMath.cmd for formal proofs. Export a binomial experiment from the
+                verifier to compare exact values. The browser never executes arbitrary Lean code.
+              </p>
+              <button
+                onClick={() => {
+                  setQuery('')
+                  go(3)
+                }}
+              >
+                Explore blueprints <ArrowRight />
+              </button>
+            </>
+          )}
+        </Dialog>
+      )}
+    </div>
+  )
+}

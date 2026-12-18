@@ -1,0 +1,72 @@
+import {
+  existsSync,
+  readFileSync,
+  mkdirSync,
+  writeFileSync,
+  renameSync,
+  openSync,
+  closeSync,
+  unlinkSync,
+} from 'node:fs'
+import { join } from 'node:path'
+import { initial, Workspace, models, checks } from './models'
+const dir = process.env.STUDIO_DATA || join(process.cwd(), '..', 'local', 'workspace')
+const path = join(dir, 'workspace.json')
+export function read(): Workspace {
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : initial()
+}
+const str = (s: unknown, max: number) => typeof s === 'string' && s.length <= max
+export function valid(d: Workspace) {
+  try {
+    return (
+      str(d.rev, 64) &&
+      Array.isArray(d.projects) &&
+      d.projects.length <= 300 &&
+      new Set(d.projects.map((p) => p.id)).size === d.projects.length &&
+      (d.projects.length === 0 ? d.pin === '' : d.projects.some((p) => p.id === d.pin)) &&
+      d.projects.every(
+        (p) =>
+          str(p.id, 64) &&
+          /^[a-zA-Z0-9-]+$/.test(p.id) &&
+          str(p.name, 88) &&
+          p.name.trim() &&
+          Number.isInteger(p.model) &&
+          models[p.model] &&
+          Array.isArray(p.args) &&
+          p.args.length === models[p.model].params.length &&
+          p.args.every(Number.isFinite) &&
+          str(p.notes, 5000) &&
+          Number.isSafeInteger(p.changed) &&
+          p.changed >= 0 &&
+          p.changed < 8e15 &&
+          typeof p.checked === 'boolean' &&
+          (!p.checked || checks(p.model, p.args).every((t) => t.pass)) &&
+          Array.isArray(p.tasks) &&
+          p.tasks.length <= 100 &&
+          p.tasks.every((t) => str(t.text, 140) && typeof t.done === 'boolean'),
+      )
+    )
+  } catch {
+    return false
+  }
+}
+export function save(d: Workspace) {
+  mkdirSync(dir, { recursive: true })
+  const lock = path + '.lock'
+  let fd: number
+  try {
+    fd = openSync(lock, 'wx')
+  } catch {
+    return null
+  }
+  try {
+    if (read().rev !== d.rev) return null
+    d.rev = crypto.randomUUID()
+    writeFileSync(path + '.tmp', JSON.stringify(d, null, 2))
+    renameSync(path + '.tmp', path)
+    return d.rev
+  } finally {
+    closeSync(fd)
+    unlinkSync(lock)
+  }
+}

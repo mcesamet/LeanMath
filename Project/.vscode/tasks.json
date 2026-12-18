@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build library",
+      "type": "process",
+      "command": "lake.exe",
+      "args": [
+        "build"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "process",
+      "command": "lake.exe",
+      "args": [
+        "env",
+        "lean",
+        "--run",
+        "Tests.lean"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run examples",
+      "type": "process",
+      "command": "lake.exe",
+      "args": [
+        "env",
+        "lean",
+        "--run",
+        "Main.lean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Check playground",
+      "type": "process",
+      "command": "lake.exe",
+      "args": [
+        "env",
+        "lean",
+        "Playground.lean"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

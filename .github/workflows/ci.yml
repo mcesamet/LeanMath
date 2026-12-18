@@ -1,0 +1,40 @@
+name: LeanMath checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - working-directory: studio
+        run: |
+          npm ci
+          npm test
+          npm run check
+      - run: |
+          mkdir -p local/workspace
+          docker compose up --build -d --wait
+          curl -fsS http://127.0.0.1:3210/ > /dev/null
+      - if: always()
+        run: docker compose down
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Elan
+        run: sudo apt-get update && sudo apt-get install -y elan
+      - working-directory: Project
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lake exe cache get
+          lake build
+          lake test
+          lake env lean MathlibCheck.lean

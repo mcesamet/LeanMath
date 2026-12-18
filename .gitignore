@@ -1,0 +1,10 @@
+/local/
+/tools/*
+!/tools/environment.cmd
+!/tools/studio-env.cmd
+/Project/.lake/
+*.log
+*.zip
+*.vsix
+.DS_Store
+Thumbs.db
