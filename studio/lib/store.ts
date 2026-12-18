@@ -9,7 +9,7 @@ import {
   unlinkSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { initial, Workspace, models, checks } from './models'
+import { initial, Workspace, models, checks, compute } from './models'
 const dir = process.env.STUDIO_DATA || join(process.cwd(), '..', 'local', 'workspace')
 const path = join(dir, 'workspace.json')
 export function read(): Workspace {
@@ -35,12 +35,14 @@ export function valid(d: Workspace) {
           Array.isArray(p.args) &&
           p.args.length === models[p.model].params.length &&
           p.args.every(Number.isFinite) &&
+          (p.model === 6 ? Array.isArray(p.steps) : p.steps === undefined) &&
+          compute(p.model, p.args, p.steps) !== null &&
           str(p.notes, 5000) &&
           Number.isSafeInteger(p.changed) &&
           p.changed >= 0 &&
           p.changed < 8e15 &&
           typeof p.checked === 'boolean' &&
-          (!p.checked || checks(p.model, p.args).every((t) => t.pass)) &&
+          (!p.checked || checks(p.model, p.args, p.steps).every((t) => t.pass)) &&
           Array.isArray(p.tasks) &&
           p.tasks.length <= 100 &&
           p.tasks.every((t) => str(t.text, 140) && typeof t.done === 'boolean'),

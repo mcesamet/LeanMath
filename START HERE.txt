@@ -1,21 +1,22 @@
-LeanMath Studio  |  Probability workspace
+LeanMath 0.2.0  |  Probability workspace
 
-Open Studio.cmd        Start the Docker service and open the workspace.
+Open Studio.cmd        Start the Studio and offline Lean worker.
                        http://127.0.0.1:3210
-Stop Studio.cmd        Stop the service. Saved projects stay in local\workspace.
-Build Studio.cmd       Rebuild the Docker image after changing Studio source.
-Studio Local.cmd       Start a local development server instead of Docker.
-                       Stop Docker Studio first to free port 3210.
+Stop Studio.cmd        Stop both services and retain your data.
+Build Studio.cmd       Rebuild both images after changing the source.
+Studio Local.cmd       Start a Node development server with the Docker worker.
+                       Stop the regular Studio first to release port 3210.
 
-Choose New project, use the Binomial blueprint and set trials to 12,
-successes to 6 and probability to 0.5. Save and verify, then run checks.
-The numerical result can be compared with 231/1024 in Lean.
+Try Blueprints > Event pipeline. The default example gives 7/16.
+Select Inspect optimization, then Verify in Lean. Select the badge in
+Projects to inspect a run. Numerical checks and Lean proofs are separate.
 
+These shortcuts use the tools in the prepared Windows Desktop folder.
 Open LeanMath.cmd      Open the portable Lean editor and Playground.lean.
-Lean Terminal.cmd      Open a terminal using this project's local Lean 4.37.0.
+Lean Terminal.cmd      Use the bundled Lean 4.37.0 in Project.
 Check Project.cmd      Test algorithms and proofs.
-Check Mathlib.cmd      Check Mathlib and an example probability proof.
-Build Native.cmd       Build and test the standalone algorithms.exe.
+Check Mathlib.cmd      Build LeanMath.Engine and check the full Mathlib import.
+Build Native.cmd       Build and test the standalone algorithms.exe program.
 
-See README.md for the full guide. This Desktop may sync through OneDrive.
-Keep the local files available for offline use. Docker manages its own images.
+For a fresh checkout see README.md. For tests and troubleshooting see
+docs/testing.md. Keep local/workspace private. OneDrive may sync it.

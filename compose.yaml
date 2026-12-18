@@ -13,3 +13,27 @@ services:
       retries: 6
     security_opt:
       - no-new-privileges:true
+
+  engine:
+    image: leanmath-engine:latest
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    network_mode: none
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    cpus: 3
+    pids_limit: 128
+    init: true
+    tmpfs:
+      - /tmp:rw,size=128m
+    volumes:
+      - ./local/workspace/engine:/records
+    healthcheck:
+      test: ["CMD", "node", "-e", "const age=Date.now()-JSON.parse(require('fs').readFileSync('/records/health.json')).time;process.exit(age<25000?0:1)"]
+      interval: 8s
+      timeout: 4s
+      retries: 5

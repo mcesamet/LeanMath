@@ -95,11 +95,43 @@ export const Graph = memo(function Graph({
   model,
   args,
   mini = false,
+  steps,
 }: {
   model: number
   args: number[]
   mini?: boolean
+  steps?: import('../lib/algorithm').Step[]
 }) {
+  if (model === 6) {
+    const ops = steps ?? [
+      { op: 'anyOf' as const, value: 3, weight: 0.5 },
+      { op: 'both' as const, value: 0.5, weight: 0.5 },
+    ]
+    const list = [args[0], ...ops.map((_, i) => compute(6, args, ops.slice(0, i + 1)) ?? 0)]
+    const dx = 440 / Math.max(1, list.length - 1)
+    const pts = list.map((v, i) => [40 + i * dx, 201 - v * 164])
+    return (
+      <svg viewBox="0 0 520 240" aria-label="Probability by calculation step">
+        <path d="M35 37H484 M35 119H484 M35 201H484" stroke="#bbb" strokeDasharray="5 5" />
+        <polyline
+          points={pts.map((p) => p.join(',')).join(' ')}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={mini ? 14 : 2}
+        />
+        {pts.map(([x, y], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r={mini ? 20 : 5} fill="currentColor" />
+            {!mini && (
+              <text x={x} y={226} textAnchor="middle" fontSize="13">
+                {i}
+              </text>
+            )}
+          </g>
+        ))}
+      </svg>
+    )
+  }
   if (model === 0 && !mini) return mesh(Math.max(-0.98, Math.min(0.98, args[0])))
   let points: number[] = []
   const [a, b, c] = args,

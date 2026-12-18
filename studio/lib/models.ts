@@ -1,3 +1,4 @@
+import { type Step, evaluate, validSteps, pipelineFloat } from './algorithm.ts'
 export const models = [
   {
     name: 'Bivariate normal',
@@ -53,6 +54,15 @@ export const models = [
     note: 'Trial index of the first success in independent trials with the same probability. Use 0 < p ≤ 1 and a positive integer k.',
     source: 'GeometricDistribution',
   },
+  {
+    name: 'Event pipeline',
+    type: 'Composite',
+    params: ['Initial probability p'],
+    init: [0.5],
+    tex: String.raw`p_{i+1}=T_i(p_i),\quad 0\leq p_i\leq 1`,
+    note: 'Build a sequence of probability operations. Each input is an exact decimal probability. Repeated trials use fresh independent draws.',
+    source: 'Probability',
+  },
 ]
 export type Project = {
   id: string
@@ -63,9 +73,17 @@ export type Project = {
   tasks: { text: string; done: boolean }[]
   changed: number
   checked: boolean
+  steps?: Step[]
 }
 export type Workspace = { projects: Project[]; pin: string; rev: string }
-export function compute(m: number, params: number[]) {
+export function compute(m: number, params: number[], steps: Step[] = []) {
+  if (m === 6) {
+    try {
+      return params.length === 1 ? evaluate(params[0], steps).value : null
+    } catch {
+      return null
+    }
+  }
   const [a, b, c] = params
   const prob = (v: number) => v >= 0 && v <= 1
   const int = (v: number) => v >= 0 && v <= 1000 && Number.isInteger(v)
@@ -115,8 +133,8 @@ export function compute(m: number, params: number[]) {
   return Number.isFinite(v) ? v : null
 }
 export const format = (v: number) => Number(v.toPrecision(10)).toString()
-export function checks(m: number, p: number[]) {
-  const value = compute(m, p),
+export function checks(m: number, p: number[], steps: Step[] = []) {
+  const value = compute(m, p, steps),
     density = m === 0 || m === 4
   const [a, b, c] = p
   let extra = false
@@ -124,6 +142,9 @@ export function checks(m: number, p: number[]) {
     Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y))
   if (value !== null) {
     switch (m) {
+      case 6:
+        extra = validSteps(steps) && close(value, pipelineFloat(a, steps))
+        break
       case 0:
         extra = close(value, compute(0, [a, c, b])!)
         break
@@ -160,6 +181,7 @@ export function checks(m: number, p: number[]) {
         'Posterior × evidence equals joint probability',
         'Symmetry around the mean',
         'First-success and survival identity',
+        'Reference and exact event calculations agree',
       ][m],
       pass: extra,
     },

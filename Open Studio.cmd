@@ -1,7 +1,7 @@
 @echo off
 setlocal
 call "%~dp0tools\studio-env.cmd"
-docker.exe image inspect leanmath-studio:latest >nul 2>&1
+docker.exe image inspect leanmath-engine:latest leanmath-studio:latest >nul 2>&1
 if errorlevel 1 (
   call "%~dp0Build Studio.cmd"
   if errorlevel 1 exit /b 1

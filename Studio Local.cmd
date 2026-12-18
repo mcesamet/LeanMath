@@ -1,6 +1,8 @@
 @echo off
 setlocal
 call "%~dp0tools\studio-env.cmd"
+docker.exe compose up -d --no-build engine
+if errorlevel 1 echo Formal proof service unavailable. Studio can still run numerical checks.
 cd studio
 echo Open http://127.0.0.1:3210 when ready. Use Ctrl+C to stop this server.
 if not exist node_modules (

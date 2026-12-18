@@ -8,3 +8,7 @@
 *.vsix
 .DS_Store
 Thumbs.db
+/Project/Certificate.lean
+/Project/Experiment.lean
+.env
+.env.*

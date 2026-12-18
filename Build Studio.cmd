@@ -1,6 +1,8 @@
 @echo off
 setlocal
 call "%~dp0tools\studio-env.cmd"
+call "%~dp0Build Engine.cmd"
+if errorlevel 1 goto failed
 rem Stream a source-only context so Docker never needs to traverse the OneDrive parent.
 tar.exe -cf - -C studio Dockerfile .dockerignore app components lib tests next.config.mjs tsconfig.json package.json package-lock.json | docker.exe build -t leanmath-studio:latest -
 if errorlevel 1 goto failed

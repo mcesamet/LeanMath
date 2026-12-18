@@ -1,13 +1,22 @@
 name: LeanMath checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   studio:
+    name: TypeScript and model tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -15,26 +24,44 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - working-directory: studio
         run: |
-          npm ci
-          npm test
+          npm ci --no-audit --no-fund
           npm run check
-      - run: |
-          mkdir -p local/workspace
-          docker compose up --build -d --wait
-          curl -fsS http://127.0.0.1:3210/ > /dev/null
-      - if: always()
-        run: docker compose down
-  proofs:
+          npm test
+      - run: docker compose config --quiet
+
+  integration:
+    name: Lean proofs, Docker and browser
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      LEANMATH_PORT: '3211'
     steps:
       - uses: actions/checkout@v4
-      - name: Install Elan
-        run: sudo apt-get update && sudo apt-get install -y elan
-      - working-directory: Project
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the pinned proof worker and production UI
         run: |
-          elan toolchain install "$(cat lean-toolchain)"
-          lake exe cache get
-          lake build
-          lake test
-          lake env lean MathlibCheck.lean
+          mkdir -p local/workspace/engine
+          sudo chown -R 1000:1000 local/workspace
+          docker compose build engine
+          docker compose build studio
+      - name: Test the Lean library in a disposable offline container
+        run: |
+          tar -cf - -C Project LeanMath LeanMath.lean Tests.lean TestSuite.lean Playground.lean Main.lean | docker run --rm -i --network none leanmath-engine:latest sh -ec 'tar -xf - && lake build LeanMath && lake test && lake env lean Playground.lean && lake env lean --run Main.lean'
+      - name: Verify certificates and reject an incorrect result
+        run: |
+          docker compose up --no-build -d --wait --wait-timeout 180
+          docker compose exec -T engine node --experimental-strip-types --input-type=module < engine/smoke.mjs
+      - name: Test desktop, mobile and proof lifecycle
+        working-directory: qa
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down

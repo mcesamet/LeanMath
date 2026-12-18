@@ -39,6 +39,8 @@ import {
 } from 'lucide-react'
 import katex from 'katex'
 import { Project, Workspace, models, compute, checks, format } from '../lib/models'
+import { Engine, Steps, Trace } from './Engine'
+import { starter, type Step, rewrites } from '../lib/algorithm'
 import { Graph } from './Graph'
 
 const titles = [
@@ -52,7 +54,8 @@ const titles = [
   'Workspace settings',
 ]
 const icons = [FolderOpen, Blocks, ShieldCheck, Layers3, Cpu, BookOpen, CircleDashed, Settings2]
-const status = (p: Project) => (p.checked ? 'Checked' : p.tasks.length ? 'In progress' : 'Draft')
+const status = (p: Project, proven = false) =>
+  proven ? 'Lean verified' : p.checked ? 'Numerical' : p.tasks.length ? 'In progress' : 'Draft'
 const date = (p: Project) =>
   p.changed
     ? new Date(p.changed).toLocaleDateString('en-GB', {
@@ -72,12 +75,18 @@ function Formula({ i }: { i: number }) {
     />
   )
 }
-function Badge({ p }: { p: Project }) {
-  const Icon = p.checked ? CheckCircle2 : p.tasks.length ? Activity : CircleDashed
+function Badge({ p, proven }: { p: Project; proven: boolean }) {
+  const Icon = proven
+    ? ShieldCheck
+    : p.checked
+      ? CheckCircle2
+      : p.tasks.length
+        ? Activity
+        : CircleDashed
   return (
     <span className="badge">
       <Icon size={13} />
-      {status(p)}
+      {status(p, proven)}
     </span>
   )
 }
@@ -125,6 +134,7 @@ function Dialog({
   )
 }
 export default function Studio({ initial }: { initial: Workspace }) {
+  const [steps, setSteps] = useState<Step[]>([])
   const [db, setDb] = useState(initial),
     [page, setPage] = useState(0),
     [id, setId] = useState(initial.pin)
@@ -149,15 +159,38 @@ export default function Studio({ initial }: { initial: Workspace }) {
   const queue = projects
     .flatMap((v) => v.tasks.map((t, i) => ({ ...t, i, v })))
     .filter((t) => !t.done)
+  const [summary, setSummary] = useState<{ rev: string; verified: string[] }>()
+  useEffect(() => {
+    if (page !== 0) return
+    let closed = false
+    const fetchProofs = async () => {
+      try {
+        const r = await fetch('/api/engine', { cache: 'no-store' })
+        if (!r.ok) throw Error()
+        const result = await r.json()
+        if (!closed) setSummary(result)
+      } catch {
+        if (!closed) setSummary(undefined)
+      }
+    }
+    void fetchProofs()
+    const t = setInterval(fetchProofs, 8000)
+    return () => {
+      closed = true
+      clearInterval(t)
+    }
+  }, [page, db.rev])
+  const proven = (v: Project) => summary?.rev === db.rev && summary.verified.includes(v.id)
   const shown = projects
-    .filter((v) => filter === 'All' || status(v) === filter)
+    .filter((v) => filter === 'All' || status(v, proven(v)) === filter)
     .sort((a, b) => (old ? a.changed - b.changed : b.changed - a.changed))
+  const stepChange = JSON.stringify(steps) !== JSON.stringify(p?.steps ?? [])
   const go = (i: number, v = p, force = false) => {
     if (
       !force &&
       page === 1 &&
       p &&
-      (notes !== p.notes || inputs.join() !== p.args.join()) &&
+      (stepChange || notes !== p.notes || inputs.join() !== p.args.join()) &&
       !window.confirm('Discard unsaved changes to this model?')
     )
       return
@@ -171,6 +204,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
     if (v) {
       setId(v.id)
       setInputs(v.args.map(String))
+      setSteps(v.steps ?? [])
       setNotes(v.notes)
     }
     window.scrollTo(0, 0)
@@ -192,14 +226,15 @@ export default function Studio({ initial }: { initial: Workspace }) {
     return () => window.removeEventListener('keydown', keys)
   }, [])
   useEffect(() => {
-    if (!p || page !== 1 || (notes === p.notes && inputs.join() === p.args.join())) return
+    if (!p || page !== 1 || (!stepChange && notes === p.notes && inputs.join() === p.args.join()))
+      return
     const prompt = (e: BeforeUnloadEvent) => {
       e.preventDefault()
       e.returnValue = true
     }
     window.addEventListener('beforeunload', prompt)
     return () => window.removeEventListener('beforeunload', prompt)
-  }, [page, notes, inputs, p])
+  }, [page, notes, inputs, p, steps])
   const popup = (s: string) => {
     setQuery('')
     setError('')
@@ -266,7 +301,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
   }
   const preview = (v: Project) => (
     <span className="thumb">
-      <Graph model={v.model} args={v.args} mini />
+      <Graph model={v.model} args={v.args} steps={v.steps} mini />
     </span>
   )
   const menu = (v: Project) => (
@@ -284,11 +319,16 @@ export default function Studio({ initial }: { initial: Workspace }) {
   const m = p?.model ?? 0,
     model = models[m],
     args = inputs.map((x) => (x.trim() ? Number(x) : NaN)),
-    out = compute(m, args)
-  const dirty = p && (notes !== p.notes || inputs.join() !== p.args.join())
+    out = compute(m, args, steps)
+  const dirty = p && (stepChange || notes !== p.notes || inputs.join() !== p.args.join())
   function saveEditor(i: number) {
     if (out === null) return
-    const patch = { args, notes, checked: args.join() === p.args.join() ? p.checked : false }
+    const patch = {
+      args,
+      notes,
+      ...(m === 6 ? { steps } : {}),
+      checked: !stepChange && args.join() === p.args.join() ? p.checked : false,
+    }
     update(p, patch, () => {
       go(i, { ...p, ...patch }, true)
       setMessage('Changes saved')
@@ -479,7 +519,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                 New project
               </button>
             ) : (
-              [1, 2, 6].includes(page) && picker
+              [1, 2, 4, 6].includes(page) && picker
             )}
           </div>
           {error && !modal && <div role="alert">{error}</div>}
@@ -500,7 +540,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     </button>
                   </div>
                   <div className="art">
-                    <Graph model={pin.model} args={pin.args} />
+                    <Graph model={pin.model} args={pin.args} steps={pin.steps} />
                   </div>
                 </section>
               )}
@@ -542,7 +582,13 @@ export default function Studio({ initial }: { initial: Workspace }) {
                         {v.name}
                       </button>
                       <p>{v.notes}</p>
-                      <Badge p={v} />
+                      <button
+                        className="evidence"
+                        aria-label={status(v, proven(v)) + ' · Inspect ' + v.name}
+                        onClick={() => go(2, v)}
+                      >
+                        <Badge p={v} proven={proven(v)} />
+                      </button>
                     </article>
                   ))}
                 </div>
@@ -566,7 +612,13 @@ export default function Studio({ initial }: { initial: Workspace }) {
                       </button>
                       <span>{models[v.model].type}</span>
                       <span>
-                        <Badge p={v} />
+                        <button
+                          className="evidence"
+                          aria-label={status(v, proven(v)) + ' · Inspect ' + v.name}
+                          onClick={() => go(2, v)}
+                        >
+                          <Badge p={v} proven={proven(v)} />
+                        </button>
                       </span>
                       <span>{date(v)}</span>
                       {menu(v)}
@@ -577,7 +629,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
             </>
           )}
 
-          {[1, 2, 6].includes(page) && !p && empty}
+          {[1, 2, 4, 6].includes(page) && !p && empty}
           {page === 1 && p && (
             <div className="columns">
               <section>
@@ -603,6 +655,15 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     />
                   </label>
                 ))}
+                {m === 6 && (
+                  <Steps
+                    steps={steps}
+                    onChange={(s) => {
+                      setSteps(s)
+                      setMessage('')
+                    }}
+                  />
+                )}
                 <label>
                   Research notes
                   <textarea
@@ -632,7 +693,9 @@ export default function Studio({ initial }: { initial: Workspace }) {
               <div className="stack">
                 <section>
                   <div className="eyebrow">Live preview</div>
-                  {out === null ? (
+                  {m === 6 ? (
+                    <Trace seed={args[0]} steps={steps} />
+                  ) : out === null ? (
                     <p role="alert">
                       Enter valid values within the model domain. Inputs are limited to a magnitude
                       of one million.
@@ -661,6 +724,15 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     <ShieldCheck />
                     {dirty ? 'Save and verify' : 'Open verifier'}
                   </button>
+                  <button
+                    className="plain"
+                    style={{ marginTop: 18 }}
+                    disabled={busy || out === null}
+                    onClick={() => (dirty ? saveEditor(4) : go(4))}
+                  >
+                    <Cpu />
+                    {dirty ? 'Save and optimize' : 'Inspect optimization'} <ArrowRight />
+                  </button>
                 </section>
                 <section>
                   <h2>Left to solve</h2>
@@ -671,74 +743,77 @@ export default function Studio({ initial }: { initial: Workspace }) {
             </div>
           )}
           {page === 2 && p && (
-            <div className="columns">
-              <section>
-                <div className="eyebrow">Numerical verification</div>
-                <h2>{p.name}</h2>
-                <Formula i={m} />
-                {model.params.map((s, i) => (
-                  <div className="line" key={s}>
-                    <span>{s}</span>
-                    <b>{p.args[i]}</b>
+            <>
+              <Engine key={p.id} project={p} rev={db.rev} edit={() => go(1)} open={() => go(4)} />
+              <div className="columns">
+                <section>
+                  <div className="eyebrow">Numerical verification</div>
+                  <h2>{p.name}</h2>
+                  <Formula i={m} />
+                  {model.params.map((s, i) => (
+                    <div className="line" key={s}>
+                      <span>{s}</span>
+                      <b>{p.args[i]}</b>
+                    </div>
+                  ))}
+                  <div className="actions">
+                    <button onClick={() => go(1)}>
+                      <ArrowLeft />
+                      Edit
+                    </button>
+                    <button
+                      className="black"
+                      disabled={busy}
+                      onClick={() => {
+                        const ok = checks(m, p.args, p.steps).every((t) => t.pass)
+                        update(p, { checked: ok }, () =>
+                          setMessage(
+                            ok
+                              ? 'All numerical checks passed.'
+                              : 'Some checks failed. Review parameters.',
+                          ),
+                        )
+                      }}
+                    >
+                      <Play />
+                      Run checks
+                    </button>
                   </div>
-                ))}
-                <div className="actions">
-                  <button onClick={() => go(1)}>
-                    <ArrowLeft />
-                    Edit
-                  </button>
-                  <button
-                    className="black"
-                    disabled={busy}
-                    onClick={() => {
-                      const ok = checks(m, p.args).every((t) => t.pass)
-                      update(p, { checked: ok }, () =>
-                        setMessage(
-                          ok
-                            ? 'All numerical checks passed.'
-                            : 'Some checks failed. Review parameters.',
-                        ),
-                      )
-                    }}
-                  >
-                    <Play />
-                    Run checks
-                  </button>
-                </div>
-              </section>
-              <section>
-                <h2>Check results</h2>
-                <p>
-                  These tests evaluate the saved inputs using floating-point arithmetic. Passing
-                  them does not establish a formal proof.
-                </p>
-                {checks(m, p.args).map((t) => (
-                  <div key={t.name} className="line">
-                    <span>{t.name}</span>
-                    <b>
-                      {p.checked || message.startsWith('Some checks')
-                        ? t.pass
-                          ? 'Passed'
-                          : 'Failed'
-                        : 'Pending'}
-                    </b>
-                  </div>
-                ))}
-                <p>
-                  Identity tolerance is 10⁻⁹ times the larger of one and the compared magnitudes.
-                </p>
-                <button onClick={() => source(p)}>
-                  <Download />
-                  {m === 1 ? 'Export Lean experiment' : 'Export model JSON'}
-                </button>
-                {m === 1 && (
+                </section>
+                <section>
+                  <h2>Check results</h2>
                   <p>
-                    Save Experiment.lean in Project and run{' '}
-                    <code>lake env lean Experiment.lean</code> to compute the exact rational mass.
+                    These tests evaluate the saved inputs using floating-point arithmetic. Passing
+                    them does not establish a formal proof.
                   </p>
-                )}
-              </section>
-            </div>
+                  {checks(m, p.args, p.steps).map((t) => (
+                    <div key={t.name} className="line">
+                      <span>{t.name}</span>
+                      <b>
+                        {p.checked || message.startsWith('Some checks')
+                          ? t.pass
+                            ? 'Passed'
+                            : 'Failed'
+                          : 'Pending'}
+                      </b>
+                    </div>
+                  ))}
+                  <p>
+                    Identity tolerance is 10⁻⁹ times the larger of one and the compared magnitudes.
+                  </p>
+                  <button onClick={() => source(p)}>
+                    <Download />
+                    {m === 1 ? 'Export Lean experiment' : 'Export model JSON'}
+                  </button>
+                  {m === 1 && (
+                    <p>
+                      Save Experiment.lean in Project and run{' '}
+                      <code>lake env lean Experiment.lean</code> to compute the exact rational mass.
+                    </p>
+                  )}
+                </section>
+              </div>
+            </>
           )}
           {(page === 3 || page === 5) && (
             <>
@@ -766,6 +841,24 @@ export default function Studio({ initial }: { initial: Workspace }) {
                             <ArrowRight />
                           </button>
                           {page === 5 && (
+                            <span className="eyebrow" title={rewrites[i][3]}>
+                              Lean ·{' '}
+                              {
+                                [
+                                  'jointCorrect',
+                                  'binCorrect',
+                                  'poissonCorrect',
+                                  'bayesCorrect',
+                                  'normalCorrect',
+                                  'geomCorrect',
+                                  'Event.sound',
+                                ][i]
+                              }
+                            </span>
+                          )}
+                        </div>
+                        <div className="row">
+                          {page === 5 && (
                             <a
                               target="_blank"
                               rel="noreferrer"
@@ -786,57 +879,49 @@ export default function Studio({ initial }: { initial: Workspace }) {
               ) && <p>No matching entries.</p>}
             </>
           )}
-          {page === 4 && (
+          {page === 4 && p && (
             <>
+              <Engine
+                full
+                key={p.id}
+                project={p}
+                rev={db.rev}
+                edit={() => go(1)}
+                open={() => go(2)}
+              />
               <section>
-                <div className="eyebrow">
-                  <Cpu />
-                  Engine v0.1 · Local evaluation
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  <h2>Workspace tools</h2>
+                  <button onClick={() => create(6)}>
+                    <Plus />
+                    New event pipeline
+                  </button>
                 </div>
-                <h2>Probability models</h2>
                 <p>
-                  Run the six built-in models against the current project parameters. Binomial and
-                  Poisson calculations use log probabilities to avoid factorial overflow. Values use
-                  double precision and very small probabilities can round to zero.
+                  Run floating-point checks across all saved algorithms without altering formal
+                  proof status.
                 </p>
                 <button
-                  className="black"
-                  disabled={!projects.length}
                   onClick={() => {
-                    const start = performance.now()
-                    const ok = projects.filter((q) =>
-                      checks(q.model, q.args).every((t) => t.pass),
-                    ).length
+                    const start = performance.now(),
+                      ok = projects.filter((q) =>
+                        checks(q.model, q.args, q.steps).every((t) => t.pass),
+                      ).length
                     setMessage(
                       ok +
                         ' of ' +
                         projects.length +
-                        ' project checks passed in ' +
+                        ' numerical suites passed in ' +
                         (performance.now() - start).toFixed(2) +
-                        ' ms on this device. Saved status is unchanged.',
+                        ' ms.',
                     )
+                    window.scrollTo(0, 0)
                   }}
                 >
                   <Play />
                   Check all projects
                 </button>
               </section>
-              <div className="cards engine">
-                {projects.map((v) => (
-                  <article key={v.id}>
-                    <div className="eyebrow">{models[v.model].name}</div>
-                    <h2>{v.name}</h2>
-                    <div className="number">{format(compute(v.model, v.args) ?? NaN)}</div>
-                    <div className="actions">
-                      <button onClick={() => go(2, v)}>Inspect</button>
-                      <button onClick={() => source(v)}>
-                        <Download />
-                        {v.model === 1 ? 'Lean' : 'JSON'}
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
             </>
           )}
           {page === 6 && p && (
@@ -886,7 +971,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
               </div>
               <div className="line">
                 <span>Studio</span>
-                <b>0.1.0</b>
+                <b>0.2.0</b>
               </div>
               <div className="actions">
                 <button
@@ -912,6 +997,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     name: name.trim(),
                     model: blue,
                     args: models[blue].init,
+                    ...(blue === 6 ? { steps: starter } : {}),
                     id: crypto.randomUUID(),
                     changed: Date.now(),
                     checked: false,
@@ -986,7 +1072,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
           )}
           {modal === 'Filter projects' && (
             <div className="results">
-              {['All', 'In progress', 'Checked', 'Draft'].map((t) => (
+              {['All', 'In progress', 'Lean verified', 'Numerical', 'Draft'].map((t) => (
                 <button
                   key={t}
                   onClick={() => {
@@ -1092,12 +1178,15 @@ export default function Studio({ initial }: { initial: Workspace }) {
               <h3>Track a proof</h3>
               <p>
                 Add open questions under Left to solve. Resolving a question records your progress.
-                It does not certify the proof.
+                It does not certify the proof. A Numerical badge means a parameter check passed.
+                Lean verified means the latest matching run passed the kernel check. Select a badge
+                to inspect it.
               </p>
               <h3>Work in Lean</h3>
               <p>
-                Use Open LeanMath.cmd for formal proofs. Export a binomial experiment from the
-                verifier to compare exact values. The browser never executes arbitrary Lean code.
+                Open LeanMathEngine to compare calculation plans and verify a generated theorem.
+                Each certificate applies to one saved model. Numerical checks are separate. Export
+                the source to reproduce a proof in Open LeanMath.cmd.
               </p>
               <button
                 onClick={() => {

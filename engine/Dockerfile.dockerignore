@@ -1,0 +1,13 @@
+**
+!engine/
+!engine/Dockerfile
+!engine/worker.mjs
+!Project/
+!Project/LeanMath/
+!Project/LeanMath/Engine.lean
+!Project/lake-manifest.json
+!Project/lakefile.toml
+!Project/lean-toolchain
+!studio/
+!studio/lib/
+!studio/lib/algorithm.ts

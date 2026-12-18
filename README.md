@@ -1,49 +1,65 @@
 # LeanMath
 
-A local probability workspace for designing, inspecting and testing mathematical models. The Studio runs in a browser. Lean 4 and Mathlib run in the separate proof project.
+[![LeanMath checks](https://github.com/mcesamet/LeanMath/actions/workflows/ci.yml/badge.svg)](https://github.com/mcesamet/LeanMath/actions/workflows/ci.yml)
 
-## Start here on this computer
+Build probability algorithms, compare evaluation strategies and check the corresponding theorems with Lean 4 and Mathlib. LeanMath Studio is a local, single-user Next.js workspace. A separate Docker worker checks generated Lean source offline.
 
-Open **Open Studio.cmd** and visit [the workspace](http://127.0.0.1:3210). Docker Desktop must be running with Linux containers. **Stop Studio.cmd** stops the service without deleting projects. Use **Build Studio.cmd** after changing the Studio source. It streams a small build context so the builder can work with the redirected Windows Desktop.
+![Projects dashboard with numerical and formally verified examples](docs/dashboard.png)
 
-**Studio Local.cmd** runs Next.js development mode with the bundled Node runtime. Stop the Docker service first. Both modes bind to loopback and share the same project store. Use a single instance at a time.
+## Start with Docker
 
-Open **Open LeanMath.cmd** for the Lean editor. The project uses Lean 4.37.0 and Mathlib v4.37.0. The previous 4.37.1 compiler remains available in tools. Run **Check Project.cmd** for the algorithms and **Check Mathlib.cmd** for the full import and example proof. A cold Mathlib import can take several minutes.
+Use Docker Compose v2 on a Linux x86-64 engine, or Docker Desktop in Linux container mode. The proof image pins the x86-64 Lean release. The first build downloads the toolchain, the Mathlib dependencies and precompiled modules. Allow several gigabytes of free space. The tested setup used 8 GB of Docker memory.
 
-## Try a complete experiment
+```sh
+git clone https://github.com/mcesamet/LeanMath.git
+cd LeanMath
+mkdir -p local/workspace/engine
+docker compose up --build -d --wait
+docker compose ps
+```
 
-1. In Projects choose **New project** and use the Binomial blueprint.
-2. Enter 12 trials, 6 successes and probability 0.5. Choose **Save and verify**, then **Run checks**. The exact mass is 231/1024.
-3. Choose **Export Lean experiment** and save the file as `Project/Experiment.lean`. From **Lean Terminal.cmd**, run `lake env lean Experiment.lean`. This evaluates an exact rational number. A proof of an identity requires a theorem and a proof term.
-4. Add a conjecture to **Left to solve** and track it independently of the numerical checks.
+On Linux, ensure that the workspace directory and its engine subdirectory are writable by container UID 1000. On the prepared Windows Desktop, double-click **Open Studio.cmd** to start the installed images. Use **Build Studio.cmd** after changing source or for the first build from a Windows checkout. Its source-only build context handles redirected Desktop paths.
 
-## Capabilities and limits
+Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `docker compose down` or **Stop Studio.cmd**. Saved data stays in `local/workspace`. The repository contains source, manifests and lockfiles. The Windows compiler, editor, local data, installed modules and caches are excluded.
 
-- Projects supports creating, duplicating, renaming, deleting, filtering and pinning models. Five editable starter projects appear before the first save.
-- Algorithm creator parameterizes six built-in models. It shows a scaled sketch, a value and research notes. The graph is a shape illustration. Use the displayed number for evaluation.
-- Algorithm verifier checks the parameter domain, output range and one model-specific identity for a saved parameter set. Checked refers to numerical tests only. A small probability can underflow to zero.
-- Blueprints and References share one model catalog. Each entry includes a formula, domain assumptions and a link to the corresponding Wolfram MathWorld article. The geometric model counts trials from one.
-- LeanMathEngine v0.1 is a local TypeScript evaluator and batch checker. Binomial and Poisson masses use logarithmic arithmetic. The browser exports binomial inputs as Lean experiments and other models as JSON.
-- The Docker image serves Studio. The Lean kernel, Mathlib and portable editor stay on the host. No arbitrary Lean execution, general-purpose algorithm synthesis, optimizer or automatic formal verification service is included in this UI-first version.
+## Verify an algorithm in five minutes
 
-## Repository map
+1. In **Blueprints**, choose **Event pipeline** and create a project. The starting event has probability 1/2.
+2. Inspect the two default steps. At least one success in three independent trials has probability 7/8. Intersect that event with another independent event of probability 1/2 to obtain **7/16**.
+3. In **Algorithm creator**, select **Inspect optimization**. LeanMathEngine shows the reference plan, optimized plan, exact intermediate values and estimated arithmetic cost.
+4. Select **Verify in Lean**. Inspect the generated theorem, axiom report, run time and source hash in the proof history. Download **Export Lean** to replay the theorem independently.
+5. Change the initial probability to 0.25 and save. The result becomes **37/128**. The original proof remains in history but no longer certifies the edited algorithm.
 
-| Path | Responsibility |
+The dashboard supports list and grid views, search with Ctrl+K, status filters, pinning, and a project-linked **Left to solve** queue. Select a status badge to open the verifier. [Mobile dashboard](docs/mobile.png)
+
+| Badge | Meaning |
 | --- | --- |
-| `studio/app` | Next.js App Router pages, typography, layout and workspace API |
-| `studio/components` | Workspace interactions and SVG plots |
-| `studio/lib/models.ts` | Formula catalog, probability evaluators and numerical checks |
-| `studio/lib/store.ts` | Single-user JSON store, input validation and revision checks |
-| `studio/tests` | Numerical fixtures, boundaries and invalid inputs |
-| `Project/LeanMath` | Lean implementations and proofs |
-| `Project/MathlibCheck.lean` | Full Mathlib import and an example using the local finite distribution |
-| `local/workspace` | Private workspace data, excluded from version control |
-| `tools`, `local`, `Project/.lake` | Machine-local dependencies and caches, excluded except launcher scripts |
+| Lean verified | The latest matching attempt in recent history passed Lean for the saved mathematical inputs and matching worker build. |
+| Numerical | The saved parameters passed the numerical suite. The badge makes no formal claim. |
+| In progress | A project with task history and no current passing check displayed. |
+| Draft | An unchecked project without task history. |
 
-Workspace changes are written to `local/workspace/workspace.json`. A temporary file and a short-lived lock protect writes. If another tab has saved a later revision, reload before continuing. Export a JSON copy from Workspace settings for backups. Browser downloads follow browser preferences. Choose a path under LeanMath to keep exports together. OneDrive may synchronize files on this Desktop. Do not expose this single-user installation to an untrusted network.
+## What Lean checks
 
-## Reproduce on another machine
+The [proof library](Project/LeanMath/Engine.lean) proves model identities and bounds. The [compiler](studio/lib/algorithm.ts) specializes these results to the saved parameters. Probabilities in event pipelines are evaluated as exact fractions of the saved decimal values. Built-in densities and mass functions use symbolic real-valued specifications in Lean.
 
-The source tree excludes bundled runtimes. On a standard checkout with Docker Compose, create `local/workspace` writable by the container user (UID 1000 on Linux) and run `docker compose up --build -d --wait`. The default address is http://127.0.0.1:3210. For native web development, use Node 24 in `studio` and run `npm ci`, `npm test`, `npm run check` and `npm run build`. Use `npm run dev` for hot reload.
+| Model | Formal claim |
+| --- | --- |
+| Bivariate Gaussian | Completing the square preserves the joint density, which is strictly positive on the stated domain. |
+| Binomial | The symmetric coefficient preserves the mass. Each valid mass is in [0, 1] and the sum is one. |
+| Poisson | The exponential rewrite preserves the mass and the result is nonnegative. |
+| Bayes | The factored evidence expression gives the same posterior in [0, 1] under positive evidence. |
+| Normal | Standardization preserves a strictly positive density for positive scale. |
+| Geometric | The difference of survival probabilities equals first-success mass in [0, 1]. |
+| Event pipeline | Each step preserves the reference semantics and probability bounds. Lean also checks the final rational value. |
 
-For Lean, use a matching toolchain in `Project` and run `lake exe cache get`, `lake build`, `lake test` and `lake env lean MathlibCheck.lean`. See [the Lean project guide](Project/README.md). The GitHub Actions workflow checks the web build, container startup and Lean project when hosted. This installation is local.
+The proof scope excludes floating-point rounding, empirical independence, distribution fit, timing and optimality of runtime. A density can exceed one. The compiler supports a closed operation set. There is no endpoint for arbitrary Lean execution.
+
+## Guides
+
+- [Architecture and verification protocol](docs/architecture.md)
+- [Testing, independent replay and troubleshooting](docs/testing.md)
+- [Lean library examples and command-line usage](Project/README.md)
+- [Contribution guide](CONTRIBUTING.md) and [security and privacy](SECURITY.md)
+
+The [CI workflow](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatches. It checks TypeScript, tests model arithmetic and evidence invalidation, builds both containers, runs Lean and browser regressions, and confirms rejection of an invalid theorem.
