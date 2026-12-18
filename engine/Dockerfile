@@ -8,6 +8,8 @@ WORKDIR /proof
 RUN chown node:node /proof
 USER node
 COPY --chown=node:node Project/lakefile.toml Project/lake-manifest.json Project/lean-toolchain ./
+COPY --chown=node:node engine/fetch-pinned.mjs ./
+RUN node fetch-pinned.mjs
 RUN lake exe cache get Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.Analysis.SpecialFunctions.Exp Mathlib.Data.Nat.Choose.Sum Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity && rm -rf /home/node/.cache/mathlib
 
 COPY --chown=node:node Project/LeanMath/Engine.lean LeanMath/Engine.lean

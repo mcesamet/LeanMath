@@ -1,13 +1,9 @@
 **
-!engine/
 !engine/Dockerfile
 !engine/worker.mjs
-!Project/
-!Project/LeanMath/
+!engine/fetch-pinned.mjs
 !Project/LeanMath/Engine.lean
-!Project/lake-manifest.json
 !Project/lakefile.toml
+!Project/lake-manifest.json
 !Project/lean-toolchain
-!studio/
-!studio/lib/
 !studio/lib/algorithm.ts
