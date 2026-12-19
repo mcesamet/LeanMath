@@ -9,7 +9,10 @@ const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || undefined,
   headless: true,
 });
-const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 980 },
+});
+const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.setDefaultTimeout(15000);
@@ -48,7 +51,7 @@ try {
       .evaluate((el) => getComputedStyle(el).color);
   const light = await background();
   const lightText = await navText();
-  const otherTab = await page.context().newPage();
+  const otherTab = await context.newPage();
   await otherTab.goto(base, { waitUntil: "networkidle" });
   await btn("Switch to dark theme");
   const dark = await background();
