@@ -3,6 +3,7 @@
 !engine/worker.mjs
 !engine/fetch-pinned.mjs
 !Project/LeanMath/Engine.lean
+!Project/LeanMath/Blueprints.lean
 !Project/lakefile.toml
 !Project/lake-manifest.json
 !Project/lean-toolchain
