@@ -41,6 +41,7 @@ function pulse() {
 mkdirSync(dir, { recursive: true });
 // Fixed source files from this image, never runtime data or environment variables.
 put("implementation.json", {
+  audit: JSON.parse(readFileSync("references.json", "utf8")),
   blueprints: digest(readFileSync("LeanMath/Blueprints.lean")),
   compiler,
   library,
@@ -52,6 +53,7 @@ put("implementation.json", {
       "circuit.ts",
       "LeanMath/Engine.lean",
       "LeanMath/Blueprints.lean",
+      "LeanMath/References.lean",
     ].map((f) => [f, readFileSync(f, "utf8")]),
   ),
 });

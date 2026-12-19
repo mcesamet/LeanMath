@@ -30,9 +30,19 @@ export function GET(req: Request) {
     const proofs = bundle.files['LeanMath/Blueprints.lean']
     if (typeof proofs === 'string' && bundle.blueprints === digest(proofs))
       files['LeanMath/Blueprints.lean'] = proofs
+    const reference = bundle.files['LeanMath/References.lean']
+    const audit =
+      typeof reference === 'string' &&
+      ['Engine', 'Blueprints', 'References'].every((mod) => {
+        const file = 'LeanMath/' + mod + '.lean'
+        return bundle.audit?.hashes?.[file] === digest(bundle.files[file])
+      })
+        ? bundle.audit
+        : undefined
+    if (audit) files['LeanMath/References.lean'] = reference
     files['brain.ts'] = readFileSync(join(process.cwd(), 'lib', 'brain.ts'), 'utf8')
     return Response.json(
-      { compiler, library, workerHash, files },
+      { compiler, library, workerHash, files, audit },
       { headers: { 'Cache-Control': 'no-store' } },
     )
   } catch {

@@ -1,0 +1,65 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import katex from 'katex'
+import {
+  references,
+  findReferences,
+  publicSearch,
+  bibliography,
+  laplaceExample,
+  fromReference,
+  relevant,
+  validCitations,
+} from '../lib/references.ts'
+import { blueprints, preview } from '../lib/blueprints.ts'
+import { initial } from '../lib/models.ts'
+import { valid } from '../lib/store.ts'
+test('reference catalog is searchable with valid formulas, supporting material and links', () => {
+  assert.equal(new Set(references.map((r) => r.id)).size, references.length)
+  for (const r of references) {
+    assert.ok(r.summary && r.reason, r.id)
+    assert.doesNotThrow(() => katex.renderToString(r.tex, { throwOnError: true }), r.id)
+    if (r.example) assert.ok(blueprints.some((b) => b.id === r.example))
+    assert.ok(bibliography([r]).includes('https://'))
+  }
+  for (const b of blueprints) assert.ok(references.some((r) => r.id === b.id))
+  assert.ok(findReferences(references, 'hidden_bit').some((r) => r.id === 'observability'))
+  assert.ok(findReferences(references, 'Laplace theorem').some((r) => r.id === 'laplace'))
+  for (const [, url] of publicSearch('a & b#c')) assert.equal(new URL(url).hash, '')
+})
+test('Laplace graph computes the exact predictive fraction for varied histories', () => {
+  for (const [s, f] of [
+    [0, 0],
+    [1, 0],
+    [98, 0],
+    [98, 1],
+    [0, 9999],
+    [9999, 0],
+    [121, 121],
+    [769, 231],
+  ]) {
+    const b = laplaceExample(s, f)
+    const [n, d] = preview(b.input).exact.split('/').map(Number)
+    assert.equal(n * (s + f + 2), d * (s + 1))
+    assert.ok(n < d)
+  }
+  for (const n of [-1, 10000, 1.5, Infinity, NaN]) assert.throws(() => laplaceExample(n, 0))
+  assert.equal(preview(laplaceExample(98, 0).input).exact, '99/100')
+})
+test('citations are scoped to projects and validated independently of proof identity', () => {
+  const p = fromReference(references[0], laplaceExample(98, 0))
+  const before = preview(p).source
+  const db = initial()
+  db.projects.push(p)
+  assert.ok(valid(db))
+  assert.ok(relevant(p).some((r) => r.id === 'laplace'))
+  p.citations.push('determinism')
+  assert.equal(preview(p).source, before)
+  assert.ok(valid(db))
+  assert.ok(!db.projects[0].citations)
+  assert.ok(!validCitations(['laplace', 'laplace']))
+  for (const bad of [null, 'laplace', [1], ['missing']]) {
+    p.citations = bad
+    assert.equal(valid(db), false)
+  }
+})

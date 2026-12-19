@@ -1,0 +1,61 @@
+# Probability References
+
+[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 60 entries and links to 48 audited Lean declarations across the engine, blueprint and reference modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+
+## Work with a project
+
+1. Select a project using the References picker. Use **Related** to narrow the list by model, graph operations and citations. The book icon in Creator, Verifier and Engine returns to the project’s references. Workspace search also indexes the reader.
+2. Select **Cite in project**. This saves a stable entry ID alongside the project. Citations do not enter generated Lean source or affect proof identity. **Cited** shows the current project's list and exports its supporting sources in BibTeX. Bibliographic entries are deduplicated by source.
+3. **Read** shows definitions, assumptions, formulas and worked derivations. **Proofs** shows available Lean source, file and line number, module digest and axiom dependencies. Download the full module when a theorem uses surrounding definitions or namespace variables.
+4. **Sources** lists further reading. **Public research** links to arXiv, Google Scholar, public Lean repositories on GitHub, Mathlib search and the Reservoir package directory. Search terms are sent to a provider only when opening its link. The app does not index private repositories or send model inputs to search providers. External indexes have their own coverage and availability.
+5. An executable example opens in Blueprints. The Creator, Verifier and Engine shortcuts each create a fresh project with a citation. For a related example, read the displayed assumptions before applying its result to the general statement. Citing a theorem does not automatically prove an algorithm.
+
+## Worked problem — approaching certainty
+
+For a fixed unknown success probability θ, assume conditionally independent Bernoulli trials and a uniform prior on [0,1]. Write s for observed successes and f for failures. The likelihood of the specified ordered history is θˢ(1−θ)ᶠ. The count likelihood has an additional combinatorial factor that cancels in the posterior.
+
+Let Z(s,f) be the integral of the ordered likelihood from 0 to 1. The Lean development proves the base integral Z(s,0)=1/(s+1) and the recurrence Z(s,f+1)=Z(s,f)−Z(s+1,f). Simultaneous induction proves strict positivity and the adjacent ratio. Thus
+
+```math
+p(s,f)=\frac{Z(s+1,f)}{Z(s,f)}=\frac{s+1}{s+f+2}.
+```
+
+At 98 successes and zero failures, the forecast is exactly 99/100. The reader uses a graph with equal branch weights and pseudo-counts scaled by 10,000. The scale cancels. The theorem `graph_bridge` proves this identity for the real expression. The graph Verifier checks the selected instance with exact rational arithmetic. The reader accepts 0–9,999 for each count so both graph inputs remain in the unit interval. The mathematical result covers arbitrary natural counts.
+
+At fixed f, the remaining gap is (f+1)/(s+f+2). The continuous interpolation has derivative (f+1)/(x+f+2)² on x ≥ 0. Both quantities approach zero. The line y=1 is a horizontal asymptote, with no finite point of contact. Equal counts always give probability 1/2. More data alone does not imply a forecast approaching one.
+
+Related reading — [Stanford Encyclopedia of Philosophy, The Problem of Induction](https://plato.stanford.edu/entries/induction-problem/) and [MIT 6.041SC, Bayesian inference, lectures 21–22](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/resources/lecture-videos/).
+
+## Conditional determinism and its limits
+
+[Determinism](http://127.0.0.1:3210/?reference=determinism) formalizes discrete-time state evolution. If two trajectories start at the same complete state and follow a common function F, induction identifies each state with the corresponding iterate of F. The trajectories are equal. A unique past requires additional conditions. Injectivity suffices for uniqueness, and a constant Boolean map provides a counterexample without it.
+
+The [observability result](http://127.0.0.1:3210/?reference=observability) sharpens the distinction. For an inhabited state space and a fixed horizon, an exact predictor from an observation exists exactly when every pair of states with the same observation have the same future state at that horizon. Its existence proof uses choice. A hidden bit evolving by a deterministic flip has no exact predictor from a constant observation. This result does not establish universal physical determinism, measurement precision, computational feasibility or a general algorithm for discovering laws.
+
+Historical context — [Stanford Encyclopedia of Philosophy, Causal Determinism](https://plato.stanford.edu/entries/determinism-causal/).
+
+## Reproduce the proofs
+
+The independent module [References.lean](../Project/LeanMath/References.lean) imports the blueprint library and Mathlib's integral lemmas. The engine image builds it once and runs [the axiom audit](../engine/audit-library.mjs) against all library theorems. The audit requires an individual report for each declaration and permits only propext, Classical.choice and Quot.sound. The source API checks the bundled hashes. The browser never sends arbitrary Lean programs to the worker. This is a local trust model, not a signed remote attestation.
+
+Rebuild both containers after changing the Lean files. Use **Build Studio.cmd** on the prepared Windows installation. From a checkout with Docker Compose, use the following commands.
+
+```sh
+docker compose up --build -d --wait
+npm --prefix studio run check
+npm --prefix studio test
+node --experimental-strip-types qa/references.mjs
+```
+
+To use the results directly from Lean, build the module with `lake build LeanMath.References` from the Project folder and import it explicitly.
+
+```lean
+import LeanMath.References
+open LeanMath.References
+
+example : predict 98 0 = 99 / 100 := worked
+#check determinism
+#check forecast_iff
+#print axioms succession
+#print axioms determinism
+```

@@ -4,6 +4,8 @@
 !engine/fetch-pinned.mjs
 !Project/LeanMath/Engine.lean
 !Project/LeanMath/Blueprints.lean
+!Project/LeanMath/References.lean
+!engine/audit-library.mjs
 !Project/lakefile.toml
 !Project/lake-manifest.json
 !Project/lean-toolchain

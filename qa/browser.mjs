@@ -441,6 +441,64 @@ try {
   console.log(
     "PASS blueprint search, editable inputs, library proofs, insertion, undo, snapshot persistence, verifier and engine",
   );
+  await btn("References");
+  await btn("Laplace’s rule of succession");
+  assert.equal(
+    await page.locator(".rfMetrics strong").first().innerText(),
+    "99/100",
+  );
+  await page.getByLabel("Failures f", { exact: true }).fill("98");
+  assert.equal(
+    await page.locator(".rfMetrics strong").first().innerText(),
+    "1/2",
+  );
+  await btn("Reset");
+  await btn("Cite in project");
+  await page
+    .getByRole("button", { name: "Remove citation", exact: true })
+    .waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: "Remove citation", exact: true })
+    .waitFor();
+  await btn("Proofs");
+  await page
+    .locator(".rfProofs pre")
+    .filter({ hasText: /theorem succession/ })
+    .first()
+    .waitFor();
+  await page.getByLabel("Search references").fill("Laplacean determinism");
+  await btn("Laplacean determinism");
+  await btn("Proofs");
+  await page
+    .locator(".rfProofs pre")
+    .filter({ hasText: /theorem determinism/ })
+    .first()
+    .waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await btn("All references");
+  await page.getByLabel("Search references").fill("Laplace’s rule");
+  await btn("Laplace’s rule of succession");
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await btn("Blueprint");
+  await page
+    .getByText("Laplace · 98 successes, 0 failures", { exact: true })
+    .first()
+    .waitFor();
+  await btn("Read reference");
+  await btn("Verifier");
+  await verify();
+  await btn("Project references");
+  await page
+    .getByRole("button", { name: "Remove citation", exact: true })
+    .waitFor();
+  console.log(
+    "PASS reference citations, proof library, Laplace graph and live certificate",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS cancellation, retry, mobile layout, persistence, task tracking",

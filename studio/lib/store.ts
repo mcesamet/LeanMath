@@ -9,6 +9,7 @@ import {
   unlinkSync,
 } from 'node:fs'
 import { join } from 'node:path'
+import { validCitations } from './references.ts'
 import { structure, ordered } from './circuit.ts'
 import { preview, type Snapshot } from './blueprints.ts'
 import { initial, type Workspace, models, checks, compute } from './models.ts'
@@ -50,6 +51,7 @@ export function valid(d: Workspace) {
       (d.projects.length === 0 ? d.pin === '' : d.projects.some((p) => p.id === d.pin)) &&
       d.projects.every(
         (p) =>
+          validCitations(p.citations) &&
           str(p.id, 64) &&
           /^[a-zA-Z0-9-]+$/.test(p.id) &&
           str(p.name, 88) &&

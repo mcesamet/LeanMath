@@ -18,6 +18,7 @@ import {
   Code2,
   SlidersHorizontal,
 } from 'lucide-react'
+import { laplaceExample } from '../lib/references'
 import { Graph } from './Graph'
 import { type Project, format, models } from '../lib/models'
 import { analyze, arrange, catalog, type Circuit } from '../lib/circuit'
@@ -238,13 +239,15 @@ function Foundations({ blueprint }: { blueprint: Blueprint }) {
 }
 
 type Props = {
+  prepared?: Blueprint
+  read: (id: string) => void
   saved: Snapshot[]
   busy: boolean
   initial: string
   add: (p: Project, page: number) => void
   remove: (id: string) => void
 }
-function Inspector({ entry: b, busy, add, remove }: Props & { entry: Blueprint }) {
+function Inspector({ entry: b, busy, add, remove, read }: Props & { entry: Blueprint }) {
   const [name, rename] = useState(b.name),
     [tab, view] = useState('Parameters')
   const fields = parameters(b.input)
@@ -260,7 +263,8 @@ function Inspector({ entry: b, busy, add, remove }: Props & { entry: Blueprint }
   const valid = 'input' in result
   const m = b.input.model
   const launch = (page: number) => {
-    if (valid) add(instance(b, result.input, name), page)
+    if (valid)
+      add({ ...instance(b, result.input, name), ...(!b.saved ? { citations: [b.id] } : {}) }, page)
   }
   const disabled = !valid || busy || !name.trim()
   return (
@@ -280,6 +284,12 @@ function Inspector({ entry: b, busy, add, remove }: Props & { entry: Blueprint }
         </div>
         <h2>{b.name}</h2>
         <p>{b.note}</p>
+        {!b.saved && (
+          <button className="plain" style={{ marginBottom: 12 }} onClick={() => read(b.id)}>
+            <BookOpen />
+            Read reference
+          </button>
+        )}
         <details className="bpRename">
           <summary>New project · {name || 'Enter a name'}</summary>
           <label>
@@ -400,7 +410,10 @@ function Inspector({ entry: b, busy, add, remove }: Props & { entry: Blueprint }
 }
 
 export function Blueprints(props: Props) {
-  const entries = useMemo(() => collection(props.saved), [props.saved])
+  const entries = useMemo(
+    () => [...collection(props.saved), props.prepared ?? laplaceExample(98, 0)],
+    [props.saved, props.prepared],
+  )
   const [query, find] = useState(''),
     [kind, filter] = useState('All'),
     [topic, group] = useState('')
@@ -424,7 +437,18 @@ export function Blueprints(props: Props) {
   }, [kind, topic, query])
   useEffect(() => {
     if (current)
-      window.history.replaceState(null, '', '?blueprint=' + encodeURIComponent(current.id))
+      window.history.replaceState(
+        null,
+        '',
+        '?blueprint=' +
+          encodeURIComponent(current.id) +
+          (current.id === 'laplace'
+            ? '&s=' +
+              (Math.round(current.input.circuit![1].value * 10000) - 1) +
+              '&f=' +
+              (Math.round(current.input.circuit![2].value * 10000) - 1)
+            : ''),
+      )
   }, [current?.id])
   function reset() {
     find('')
@@ -539,7 +563,9 @@ export function InsertBlueprint({
     [connect, choose] = useState(false),
     [bind, feed] = useState(''),
     [error, tell] = useState('')
-  const choices = collection(saved).filter((b) => b.input.circuit && search(b, query))
+  const choices = [...collection(saved), laplaceExample(98, 0)].filter(
+    (b) => b.input.circuit && search(b, query),
+  )
   const entry = choices.find((b) => b.id === id) ?? choices[0]
   const current = graph.find((n) => n.op === 'result')!.inputs[0]
   const branch = entry?.input.circuit

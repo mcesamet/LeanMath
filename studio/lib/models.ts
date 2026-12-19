@@ -75,6 +75,7 @@ export const models = [
   },
 ]
 export type Project = {
+  citations?: string[]
   id: string
   name: string
   model: number

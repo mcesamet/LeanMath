@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/models.test.mjs tests/engine.test.mjs tests/evidence.test.mjs tests/circuit.test.mjs tests/verification.test.mjs tests/blueprints.test.mjs",
+    "test": "node --experimental-strip-types --test tests/models.test.mjs tests/engine.test.mjs tests/evidence.test.mjs tests/circuit.test.mjs tests/verification.test.mjs tests/blueprints.test.mjs tests/references.test.mjs",
     "format": "prettier --write app components lib tests"
   },
   "dependencies": {

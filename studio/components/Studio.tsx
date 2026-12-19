@@ -41,9 +41,12 @@ import {
 import katex from 'katex'
 import { Project, Workspace, models, compute, checks, format } from '../lib/models'
 import { Engine, Steps, Trace } from './Engine'
-import { compile, starter, type Step, rewrites } from '../lib/algorithm'
+import { compile, starter, type Step } from '../lib/algorithm'
 import { Brain, DemoContext } from './Brain'
 import Canvas from './Canvas'
+import { References } from './References'
+import { references, laplaceExample } from '../lib/references'
+import type { Blueprint } from '../lib/blueprints'
 import { Blueprints } from './Blueprints'
 import { snapshot, collection } from '../lib/blueprints'
 import { preset, bayesGraph, type Circuit } from '../lib/circuit'
@@ -211,6 +214,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
     .sort((a, b) => (old ? a.changed - b.changed : b.changed - a.changed))
   const graphDirty = p?.model === 7 && JSON.stringify(draft) !== JSON.stringify(p.circuit)
   const stepChange = graphDirty || JSON.stringify(steps) !== JSON.stringify(p?.steps ?? [])
+  const [prepared, setPrepared] = useState<Blueprint>()
   const [focus, focusNode] = useState('')
   const go = (i: number, v = p, force = false, node = '') => {
     if (
@@ -253,8 +257,23 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
     const requested = projects.find((v) => v.id === graphId && v.model === 7)
     const params = new URLSearchParams(location.search)
     const proof = projects.find((v) => v.id === params.get('verify'))
-    if (params.has('blueprint')) go(3, undefined, false, params.get('blueprint') ?? '')
-    else if (proof) go(2, proof, false, params.get('node') ?? '')
+    if (params.has('reference'))
+      go(
+        5,
+        projects.find((v) => v.id === params.get('project')),
+        false,
+        params.get('reference') ?? '',
+      )
+    else if (params.has('blueprint')) {
+      if (params.get('blueprint') === 'laplace' && params.has('s') && params.has('f')) {
+        try {
+          setPrepared(laplaceExample(Number(params.get('s')), Number(params.get('f'))))
+        } catch {
+          setPrepared(undefined)
+        }
+      }
+      go(3, undefined, false, params.get('blueprint') ?? '')
+    } else if (proof) go(2, proof, false, params.get('node') ?? '')
     else go(requested ? 1 : 0, requested ?? projects.find((v) => v.id === db.pin))
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -624,6 +643,16 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
             <span>Search</span>
             <kbd>Ctrl K</kbd>
           </button>
+          {[1, 2, 4].includes(page) && p && (
+            <button
+              className="icon"
+              title="Project references"
+              aria-label="Project references"
+              onClick={() => go(5, p, false, p.citations?.[0] ?? '')}
+            >
+              <BookOpen />
+            </button>
+          )}
           {theme.toggle}
           <button className="icon help" aria-label="Help" onClick={() => popup('Workspace guide')}>
             <CircleHelp />
@@ -680,7 +709,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
                 </button>
               </div>
             ) : (
-              [1, 2, 4, 6].includes(page) && !(page === 1 && m === 7) && picker
+              [1, 2, 4, 5, 6].includes(page) && !(page === 1 && m === 7) && picker
             )}
           </div>
           {error && !modal && <div role="alert">{error}</div>}
@@ -1010,6 +1039,8 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
           )}
           {page === 3 && (
             <Blueprints
+              prepared={prepared}
+              read={(key) => go(5, p, false, key)}
               initial={focus}
               saved={db.templates ?? []}
               busy={busy}
@@ -1022,87 +1053,20 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
             />
           )}
           {page === 5 && (
-            <>
-              <input
-                className="searchfield"
-                value={query}
-                placeholder="Find a formula or theorem"
-                aria-label="Filter library"
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <div className="cards library">
-                {models.map(
-                  (item, i) =>
-                    (item.name + ' ' + item.type + ' ' + item.note)
-                      .toLowerCase()
-                      .includes(query.toLowerCase()) && (
-                      <article key={i}>
-                        <div className="eyebrow">{item.type}</div>
-                        <h2>{item.name}</h2>
-                        <Formula i={i} />
-                        <p>{item.note}</p>
-                        <div className="row">
-                          <button
-                            onClick={() =>
-                              go(
-                                3,
-                                p,
-                                false,
-                                [
-                                  'bivariate',
-                                  'binomial',
-                                  'poisson',
-                                  'bayes',
-                                  'normal',
-                                  'geometric',
-                                  'pipeline',
-                                  'posterior',
-                                ][i],
-                              )
-                            }
-                          >
-                            Open blueprint
-                            <ArrowRight />
-                          </button>
-                          {page === 5 && (
-                            <span className="eyebrow" title={rewrites[i][3]}>
-                              Lean ·{' '}
-                              {
-                                [
-                                  'jointCorrect',
-                                  'binCorrect',
-                                  'poissonCorrect',
-                                  'bayesCorrect',
-                                  'normalCorrect',
-                                  'geomCorrect',
-                                  'Event.sound',
-                                  'Event.sound',
-                                ][i]
-                              }
-                            </span>
-                          )}
-                        </div>
-                        <div className="row">
-                          {page === 5 && (
-                            <a
-                              target="_blank"
-                              rel="noreferrer"
-                              href={'https://mathworld.wolfram.com/' + item.source + '.html'}
-                            >
-                              MathWorld <ArrowUpRight />
-                            </a>
-                          )}
-                        </div>
-                      </article>
-                    ),
-                )}
-              </div>
-              {!models.some((item) =>
-                (item.name + ' ' + item.type + ' ' + item.note)
-                  .toLowerCase()
-                  .includes(query.toLowerCase()),
-              ) && <p>No matching entries.</p>}
-            </>
+            <References
+              project={p}
+              initial={focus}
+              busy={busy}
+              add={add}
+              open={(i) => go(i)}
+              activate={(b) => {
+                setPrepared(b.id === 'laplace' ? b : undefined)
+                go(3, p, false, b.id)
+              }}
+              cite={(citations) => {
+                if (p) void update(p, { citations })
+              }}
+            />
           )}
           {page === 4 && p && (
             <>
@@ -1285,7 +1249,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
                 ref={(n) => n?.focus()}
                 aria-label="Search workspace"
                 value={query}
-                placeholder="Search projects, problems or pages"
+                placeholder="Search projects, problems, references or pages"
                 onChange={(e) => setQuery(e.target.value)}
               />
               <div className="results">
@@ -1293,6 +1257,12 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
                   ...projects.map((v) => ({ s: v.name, i: 1, v })),
                   ...queue.map((t) => ({ s: t.text, i: 6, v: t.v })),
                   ...titles.map((s, i) => ({ s, i, v: p })),
+                  ...references.map((r) => ({
+                    s: 'Reference · ' + r.title,
+                    i: 5,
+                    v: p,
+                    slug: r.id,
+                  })),
                   ...collection(db.templates).map((b) => ({
                     s: 'Blueprint · ' + b.name,
                     i: 3,

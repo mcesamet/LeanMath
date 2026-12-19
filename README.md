@@ -35,6 +35,10 @@ Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `d
 
 Studio follows your system theme by default. Use the moon or sun in the header to switch immediately, or choose **Workspace settings → Appearance → System, Light or Dark**. The preference stays in this browser, synchronizes across tabs and leaves projects and proof records unchanged. If the browser blocks local storage, the choice lasts until you reload.
 
+## Academic references
+
+[Open References](http://127.0.0.1:3210/?reference=laplace) to browse 60 probability entries, cite sources in a project or inspect the worker’s audited Lean statements. The [reader guide](docs/references.md) explains the Laplace experiment, the conditional determinism theorem and a counterexample to exact prediction from partial information.
+
 ## Reusable probability blueprints
 
 Browse [30 editable examples](docs/blueprints.md) and [15 general Lean lemmas](Project/LeanMath/Blueprints.lean). Try [Bayesian update](http://127.0.0.1:3210/?blueprint=posterior), change its prior and inspect the exact result. Open a copy in Creator, Verifier or LeanMathEngine. Save your own project as a blueprint or insert an existing graph as a branch.
