@@ -14,6 +14,8 @@ RUN lake exe cache get Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mat
 
 COPY --chown=node:node Project/LeanMath/Engine.lean LeanMath/Engine.lean
 RUN lake build LeanMath.Engine && lake env printenv LEAN_PATH > .leanpath
+COPY --chown=node:node Project/LeanMath/Blueprints.lean LeanMath/Blueprints.lean
+RUN lake build LeanMath.Blueprints
 COPY --chown=node:node engine/worker.mjs studio/lib/algorithm.ts studio/lib/circuit.ts ./
 ENV NODE_NO_WARNINGS=1
 CMD ["node","--experimental-strip-types","worker.mjs"]

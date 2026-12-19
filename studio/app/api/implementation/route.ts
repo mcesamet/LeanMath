@@ -27,6 +27,9 @@ export function GET(req: Request) {
       workerHash !== bundle.workerHash
     )
       throw Error()
+    const proofs = bundle.files['LeanMath/Blueprints.lean']
+    if (typeof proofs === 'string' && bundle.blueprints === digest(proofs))
+      files['LeanMath/Blueprints.lean'] = proofs
     files['brain.ts'] = readFileSync(join(process.cwd(), 'lib', 'brain.ts'), 'utf8')
     return Response.json(
       { compiler, library, workerHash, files },

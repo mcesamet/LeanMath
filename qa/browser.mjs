@@ -340,6 +340,70 @@ try {
   console.log(
     "PASS Bayesian graph, rewiring, undo, optimization, persistence, mobile, task link and blank graph certification",
   );
+  await page.locator('.nav[title="Blueprints"]').click();
+  await page.getByLabel("Search blueprints").fill("posterior");
+  await btn("Bayesian update");
+  await btn("Foundations");
+  await page
+    .getByText("General theorem · LeanMath.Blueprints.posterior")
+    .waitFor();
+  await btn("Parameters");
+  await page.getByLabel("Prior · p", { exact: true }).fill("0.5");
+  assert.equal(
+    await page.locator(".bpOutput strong").first().innerText(),
+    "4/5",
+  );
+  await btn("Lean code");
+  assert.match(
+    await page.locator(".bpSource pre").innerText(),
+    /theorem certificate/,
+  );
+  await page.locator(".bpRename summary").click();
+  await page
+    .getByLabel("New project name", { exact: true })
+    .fill("Reusable posterior");
+  await btn("Open in Creator");
+  await result.waitFor();
+  assert.equal(await result.innerText(), "4/5");
+  await btn("Insert blueprint");
+  await page.getByLabel("Choose graph blueprint").selectOption("complement");
+  await page.getByLabel("Feed the current result into").selectOption("a");
+  await page.getByLabel("Result connection").selectOption("replace");
+  await btn("Insert branch");
+  assert.equal(await result.innerText(), "1/5");
+  await btn("Undo");
+  assert.equal(await result.innerText(), "4/5");
+  await page.locator('.nav[title="Projects"]').click();
+  await btn("Actions for Reusable posterior");
+  await btn("Save as blueprint");
+  await page.locator(".bpDelete").waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".bpDelete").waitFor();
+  assert.equal(
+    await page.locator(".bpOutput strong").first().innerText(),
+    "4/5",
+  );
+  await btn("Verifier");
+  await verify();
+  await btn("Blueprints");
+  await btn("Two out of three");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".bpDiagram").waitFor();
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await shot("blueprint-mobile");
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await btn("Engine");
+  await page.getByText("Worker ready", { exact: true }).waitFor();
+  await btn("Blueprints");
+  await page.once("dialog", (d) => d.accept());
+  await btn("Remove saved blueprint");
+  await page.getByText("Saved blueprint removed").waitFor();
+  console.log(
+    "PASS blueprint search, editable inputs, library proofs, insertion, undo, snapshot persistence, verifier and engine",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS cancellation, retry, mobile layout, persistence, task tracking",

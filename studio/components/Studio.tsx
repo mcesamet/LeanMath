@@ -43,6 +43,8 @@ import { Engine, Steps, Trace } from './Engine'
 import { compile, starter, type Step, rewrites } from '../lib/algorithm'
 import { Brain, DemoContext } from './Brain'
 import Canvas from './Canvas'
+import { Blueprints } from './Blueprints'
+import { snapshot, collection } from '../lib/blueprints'
 import { preset, bayesGraph, type Circuit } from '../lib/circuit'
 import { Graph } from './Graph'
 
@@ -249,7 +251,8 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
     const requested = projects.find((v) => v.id === graphId && v.model === 7)
     const params = new URLSearchParams(location.search)
     const proof = projects.find((v) => v.id === params.get('verify'))
-    if (proof) go(2, proof, false, params.get('node') ?? '')
+    if (params.has('blueprint')) go(3, undefined, false, params.get('blueprint') ?? '')
+    else if (proof) go(2, proof, false, params.get('node') ?? '')
     else go(requested ? 1 : 0, requested ?? projects.find((v) => v.id === db.pin))
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -341,9 +344,9 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
       after,
     )
   }
-  function add(v: Project) {
+  function add(v: Project, target = 1) {
     commit({ ...db, projects: [v, ...projects], pin: v.id }, () => {
-      go(1, v, true)
+      go(target, v, true)
       setFilter('All')
     })
   }
@@ -794,6 +797,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
             <Canvas
               key={p.id}
               graph={draft}
+              saved={db.templates ?? []}
               project={p}
               setGraph={setDraft}
               dirty={graphDirty}
@@ -1001,12 +1005,25 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
               </div>
             </>
           )}
-          {(page === 3 || page === 5) && (
+          {page === 3 && (
+            <Blueprints
+              initial={focus}
+              saved={db.templates ?? []}
+              busy={busy}
+              add={add}
+              remove={(id) =>
+                commit({ ...db, templates: db.templates?.filter((s) => s.id !== id) }, () =>
+                  setMessage('Saved blueprint removed'),
+                )
+              }
+            />
+          )}
+          {page === 5 && (
             <>
               <input
                 className="searchfield"
                 value={query}
-                placeholder={page === 3 ? 'Find a blueprint' : 'Find a formula or theorem'}
+                placeholder="Find a formula or theorem"
                 aria-label="Filter library"
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -1019,11 +1036,29 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
                       <article key={i}>
                         <div className="eyebrow">{item.type}</div>
                         <h2>{item.name}</h2>
-                        {page === 3 ? <Graph model={i} args={item.init} /> : <Formula i={i} />}
+                        <Formula i={i} />
                         <p>{item.note}</p>
                         <div className="row">
-                          <button onClick={() => create(i)}>
-                            Use {page === 3 ? 'blueprint' : 'formula'}
+                          <button
+                            onClick={() =>
+                              go(
+                                3,
+                                p,
+                                false,
+                                [
+                                  'bivariate',
+                                  'binomial',
+                                  'poisson',
+                                  'bayes',
+                                  'normal',
+                                  'geometric',
+                                  'pipeline',
+                                  'posterior',
+                                ][i],
+                              )
+                            }
+                          >
+                            Open blueprint
                             <ArrowRight />
                           </button>
                           {page === 5 && (
@@ -1254,17 +1289,23 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
                   ...projects.map((v) => ({ s: v.name, i: 1, v })),
                   ...queue.map((t) => ({ s: t.text, i: 6, v: t.v })),
                   ...titles.map((s, i) => ({ s, i, v: p })),
+                  ...collection(db.templates).map((b) => ({
+                    s: 'Blueprint · ' + b.name,
+                    i: 3,
+                    v: p,
+                    slug: b.id,
+                  })),
                 ]
                   .filter((t) => t.s.toLowerCase().includes(query.toLowerCase()))
-                  .map(({ s, i, v }, j) => (
+                  .map((item, j) => (
                     <button
                       key={j}
                       onClick={() => {
                         setQuery('')
-                        go(i, v)
+                        go(item.i, item.v, false, 'slug' in item ? String(item.slug) : '')
                       }}
                     >
-                      {s}
+                      {item.s}
                       <ChevronRight />
                     </button>
                   ))}
@@ -1291,6 +1332,26 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
           {modal === 'Project actions' && p && (
             <div className="results">
               <p>{p.name}</p>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  try {
+                    if ((db.templates?.length ?? 0) >= 100)
+                      throw Error(
+                        'Remove a saved blueprint before adding another. The limit is 100.',
+                      )
+                    const b = snapshot(p)
+                    commit({ ...db, templates: [b, ...(db.templates ?? [])] }, () =>
+                      go(3, p, true, b.id),
+                    )
+                  } catch (e) {
+                    setError((e as Error).message)
+                  }
+                }}
+              >
+                Save as blueprint
+                <Blocks />
+              </button>
               <button onClick={() => go(1)}>
                 Edit model
                 <Blocks />

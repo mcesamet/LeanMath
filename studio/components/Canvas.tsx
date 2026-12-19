@@ -1,4 +1,5 @@
 'use client'
+import { InsertBlueprint } from './Blueprints'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import {
   ReactFlow,
@@ -145,6 +146,7 @@ function NumberField({ item, onValue }: { item: Block; onValue: (v: number) => v
 }
 const nodeTypes = { math: MathBlock }
 type Props = {
+  saved: import('../lib/blueprints').Snapshot[]
   project: Project
   graph: Circuit
   setGraph: (v: Circuit) => void
@@ -163,7 +165,19 @@ export default function Canvas(props: Props) {
     </ReactFlowProvider>
   )
 }
-function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create, focus }: Props) {
+function Editor({
+  saved: templates,
+  project,
+  graph,
+  setGraph,
+  dirty,
+  rev,
+  busy,
+  save,
+  open,
+  create,
+  focus,
+}: Props) {
   const flow = useReactFlow<FlowNode>(),
     { zoom } = useViewport()
   const stage = useRef<HTMLDivElement>(null),
@@ -480,6 +494,21 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
           Add node
           <ChevronDown />
         </button>
+        <InsertBlueprint
+          graph={graph}
+          saved={templates}
+          apply={(next, id, connect) => {
+            if (edit(next)) {
+              pick(id)
+              fit()
+              tell(
+                connect
+                  ? 'Blueprint connected to result.'
+                  : 'Side branch inserted. Connect it to include it in the proof.',
+              )
+            }
+          }}
+        />
         <div className="toolGroup">
           {iconButton('Undo', Undo2, undo, !past.length)}
           {iconButton('Redo', Redo2, redo, !future.length)}

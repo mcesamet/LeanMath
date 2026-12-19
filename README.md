@@ -28,6 +28,10 @@ On Linux, ensure that the workspace directory and its engine subdirectory are wr
 
 Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `docker compose down` or **Stop Studio.cmd**. Saved data stays in `local/workspace`. The repository contains source, manifests and lockfiles. The Windows compiler, editor, local data, installed modules and caches are excluded.
 
+## Reusable probability blueprints
+
+Browse [30 editable examples](docs/blueprints.md) and [15 general Lean lemmas](Project/LeanMath/Blueprints.lean). Try [Bayesian update](http://127.0.0.1:3210/?blueprint=posterior), change its prior and inspect the exact result. Open a copy in Creator, Verifier or LeanMathEngine. Save your own project as a blueprint or insert an existing graph as a branch.
+
 ## Visual algorithm creator
 
 Create a **Probability graph** from **New project** or open the Bayesian problem in **Left to solve**. Connect nodes, inspect exact fractions, compare optimization plans and verify the result with the local Lean worker. The [editor walkthrough](docs/creator.md) includes the solved posterior example, node semantics, keyboard controls and proof scope.

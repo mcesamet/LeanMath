@@ -1,0 +1,412 @@
+.bp {
+  --bpPad: clamp(16px, 2vw, 30px);
+}
+.bpFilters,
+.bpViews {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.bpFilters button,
+.bpViews button {
+  padding: 0 1px 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
+.bpFilters button[aria-pressed='true'],
+.bpViews button[aria-pressed='true'] {
+  border-color: #151515;
+  color: var(--ink);
+}
+.bpFilters span,
+.bpMeta {
+  font: 12px var(--mono);
+  color: var(--dim);
+}
+.bpFilters button:hover,
+.bpViews button:hover {
+  color: #000;
+  border-color: #999;
+}
+.bpSplit {
+  display: grid;
+  grid-template-columns: minmax(268px, 35fr) minmax(0, 65fr);
+  gap: clamp(18px, 2.1vw, 38px);
+  align-items: start;
+}
+.bpIndex {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+}
+.bpSearch {
+  position: relative;
+}
+.bpSearch input {
+  margin: 0;
+  padding-left: 38px;
+  font-size: 13px;
+}
+.bpSearch svg {
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  width: 17px;
+  height: 17px;
+  color: var(--dim);
+}
+.bpSort {
+  padding: 9px 3px;
+}
+.bpSort select {
+  width: auto;
+  max-width: 70%;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  font-size: 12px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 4px;
+}
+.bp small {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  display: block;
+}
+.bpList {
+  max-height: max(380px, calc(100dvh - 360px));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ddd transparent;
+  padding: 0 5px 0 0;
+}
+.bpList button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 13px 10px;
+  gap: 12px;
+  white-space: normal;
+  box-shadow: none;
+  border-color: transparent;
+  background: transparent;
+  border-radius: 10px;
+  min-height: 71px;
+}
+.bpList button:focus-visible {
+  outline-offset: -2px;
+}
+.bpList button[aria-pressed='true'] {
+  background: #f3f3f2;
+  border-color: #dededc;
+}
+.bpList button:hover {
+  background: var(--paper);
+}
+.bpList .thumb {
+  width: 42px;
+  height: 42px;
+  background: white;
+}
+.bpList button > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bpList button > b,
+.bpList b {
+  font-size: 14px;
+}
+.bpList small {
+  margin-top: 3px;
+  font-weight: 400;
+}
+.bpList button > svg {
+  margin-left: auto;
+  opacity: 0;
+}
+.bpList button[aria-pressed='true'] > svg,
+.bpList button:hover > svg {
+  opacity: 1;
+}
+.bpEmpty {
+  padding: 28px 10px;
+}
+.bpRight {
+  min-width: 0;
+}
+.bpDetails {
+  border: 1px solid #dcdcd9;
+  border-radius: 15px;
+  box-shadow: 0 3px 9px #00000004;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.bpIntro {
+  padding: var(--bpPad) var(--bpPad) 0;
+}
+.bpIntro h2 {
+  font-size: clamp(26px, 2.25vw, 36px);
+  margin: 9px 0;
+}
+.bpIntro p,
+.bpBody p {
+  font-size: 13px;
+  margin: 6px 0 19px;
+}
+.bpViews {
+  margin: 0;
+  padding: 0 var(--bpPad);
+}
+.bpViews button {
+  font-size: 12px;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.bpViews svg {
+  width: 15px;
+}
+.bpBody {
+  padding: 18px var(--bpPad) var(--bpPad);
+}
+.bpDiagram {
+  height: clamp(182px, 23vh, 252px);
+  background:
+    radial-gradient(#dededc 0.8px, transparent 1px) 0 0/13px 13px,
+    #fafaf9;
+  border: 1px solid #e8e8e5;
+  border-radius: 9px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+.bpDiagram svg {
+  height: 100%;
+  width: 100%;
+}
+.bpFormula {
+  padding: 5px 0 12px;
+  text-align: center;
+  overflow: auto;
+  font-size: 16px;
+}
+.bpFormula .katex {
+  white-space: nowrap;
+}
+.bpBody .plain {
+  font-size: 12px;
+  color: var(--dim);
+}
+.bpBody .plain svg {
+  width: 14px;
+}
+.bpFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 10px;
+  margin: 10px 0 8px;
+  align-items: end;
+}
+.bpBody label {
+  font-size: 12px;
+}
+.bpFields label {
+  margin: 0;
+}
+.bpBody input {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.bpOutput {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 14px 0 16px;
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+.bpOutput strong {
+  display: block;
+  font: 500 14px var(--mono);
+  margin-top: 4px;
+}
+.bpOutput div:first-child strong {
+  font-size: 19px;
+}
+.bpLaunch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 16px;
+}
+.bpLaunch button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}
+.bpLaunch button:first-child {
+  flex-grow: 2;
+}
+.bpSource {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.bpSource pre {
+  overflow: auto;
+  max-height: 420px;
+  padding: 16px 45px 16px 16px;
+  font: 12px/1.7 var(--mono);
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bpSource .icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: white;
+}
+.bpSource small {
+  padding: 10px 15px 0;
+}
+.bpFound summary {
+  cursor: pointer;
+  padding: 9px 0;
+  font: 13px var(--mono);
+}
+.bpFound summary small {
+  display: inline;
+  margin-left: 10px;
+}
+.bpDelete {
+  margin-top: 20px;
+}
+.bpInsert {
+  padding: 24px;
+}
+.bpInsert p {
+  font-size: 13px;
+}
+.bpInsert select {
+  font-size: 13px;
+}
+.bpBack {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .bpViews {
+    gap: 12px;
+  }
+  .bpViews svg {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .bpSplit {
+    display: block;
+  }
+  .bpIndex {
+    position: static;
+  }
+  .bpList {
+    max-height: none;
+  }
+  .bpRight,
+  .bp.showDetail .bpIndex,
+  .bp.showDetail .bpFilters {
+    display: none;
+  }
+  .bp.showDetail .bpRight {
+    display: block;
+  }
+  .bpBack {
+    display: flex;
+    margin-bottom: 16px;
+  }
+  .bpFilters {
+    gap: 15px;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .bpFilters button {
+    padding-bottom: 3px;
+  }
+  .bpList button > svg {
+    opacity: 1;
+  }
+}
+@media (max-width: 500px) {
+  .bpViews {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .bpViews button {
+    font-size: 11px;
+  }
+  .bpFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bpLaunch button:first-child {
+    flex-basis: 100%;
+  }
+  .bpIntro .eyebrow {
+    font-size: 10px;
+  }
+  .bpMeta {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .bpFormula {
+    font-size: 14px;
+  }
+  .bpBody input {
+    font-size: 16px;
+  }
+}
+
+.bpRename summary {
+  font-size: 12px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.bpRename label {
+  margin-top: 10px;
+}
+.bpIntro p {
+  margin-bottom: 12px;
+}
+.bpViews {
+  overflow-y: hidden;
+}
+.bpViews button {
+  flex: none;
+}
+.bpFound .bpSource + p {
+  margin-top: 20px;
+}
+.bpDiagram svg {
+  max-height: 100%;
+}
+@media (max-width: 500px) {
+  .bpDiagram {
+    padding: 4px;
+  }
+  .bpLaunch button:first-child {
+    flex-basis: auto;
+  }
+  .bpLaunch button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}

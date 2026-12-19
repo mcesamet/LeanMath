@@ -70,6 +70,8 @@ jobs:
         run: |
           docker compose up --no-build -d --wait --wait-timeout 180
           docker compose exec -T engine node --experimental-strip-types --input-type=module < engine/smoke.mjs
+      - name: Certify all default blueprints and audit their axioms
+        run: node --experimental-strip-types qa/blueprints.mjs
       - name: Test desktop, mobile and proof lifecycle
         working-directory: qa
         run: |

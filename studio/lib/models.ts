@@ -86,7 +86,12 @@ export type Project = {
   checked: boolean
   steps?: Step[]
 }
-export type Workspace = { projects: Project[]; pin: string; rev: string }
+export type Workspace = {
+  templates?: import('./blueprints').Snapshot[]
+  projects: Project[]
+  pin: string
+  rev: string
+}
 export function compute(m: number, params: number[], steps: Step[] = [], circuit?: Circuit) {
   if (m === 7) {
     if (params.length) return null

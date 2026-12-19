@@ -164,7 +164,7 @@
   box-shadow: 0 2px 5px #0001;
 }
 .proofNode strong,
-.vlist strong,
+div.vlist strong,
 .proofNode code {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -314,13 +314,13 @@
   height: 34px;
   font-size: 12px;
 }
-.vlist {
+div.vlist {
   overflow: auto;
   max-height: 460px;
   flex: 1;
   padding: 0 12px;
 }
-.verifier .vlist button {
+.verifier div.vlist button {
   display: flex;
   width: 100%;
   justify-content: start;
@@ -330,20 +330,20 @@
   gap: 11px;
   box-shadow: none;
 }
-.vlist button[aria-pressed='true'] {
+div.vlist button[aria-pressed='true'] {
   background: #f0f0f0;
   box-shadow: inset 2px 0 #222;
 }
-.vlist button > span:first-child {
+div.vlist button > span:first-child {
   color: #777;
   font-variant-numeric: tabular-nums;
 }
-.vlist button code {
+div.vlist button code {
   margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.vlist .vstate {
+div.vlist .vstate {
   width: 85px;
   flex: none;
 }
@@ -448,7 +448,7 @@
     min-height: 300px;
     flex: auto;
   }
-  .vlist {
+  div.vlist {
     max-height: 320px;
   }
   .vhead {
@@ -474,14 +474,14 @@
   .vbottom {
     gap: 5px;
   }
-  .verifier .vlist button {
+  .verifier div.vlist button {
     gap: 5px;
     padding: 0 4px;
   }
   .verificationPage .enginePanel > section:first-child:not(.verifier) {
     padding: 15px;
   }
-  .vlist button code {
+  div.vlist button code {
     max-width: 50px;
   }
   .verificationPage .engineHero {
