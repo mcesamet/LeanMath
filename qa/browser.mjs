@@ -128,6 +128,11 @@ try {
     .locator(".proofLabel")
     .filter({ hasText: "Lean verified" })
     .waitFor({ timeout: 145000 });
+  // A proof update and a tab switch must preserve the measured nodes and ports.
+  await btn("Trace");
+  await btn("Inspector");
+  assert.equal(await creator.locator(".mathBlock:visible").count(), 5);
+  assert.equal(await creator.locator(".react-flow__edge:visible").count(), 4);
   await shot("creator");
   await page.locator('[data-id="prior"] .blockTitle').click();
   await creator.locator("input[type=number]").fill("0.5");

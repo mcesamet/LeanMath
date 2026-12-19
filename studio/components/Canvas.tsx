@@ -233,19 +233,27 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
     }),
   )
   const link = edges.find((e) => e.id === edge)
-  const nodes: FlowNode[] = graph.map((n) => ({
-    type: 'math',
-    id: n.id,
-    selected: n.id === selected,
-    position: { x: n.x, y: n.y },
-    data: {
-      ...n,
-      exact: a.values.get(n.id)?.exact,
-      issue: a.issues.get(n.id),
-      inactive: !a.live.has(n.id),
-    },
-    ariaLabel: nameOf(n),
-  }))
+  // Controlled nodes must retain dimensions across proof polling, zoom and selection.
+  // These measurements belong to the viewport and never enter the saved graph.
+  const [sizes, setSizes] = useState(() => new Map<string, FlowNode['measured']>())
+  const nodes = useMemo<FlowNode[]>(
+    () =>
+      graph.map((n) => ({
+        measured: sizes.get(n.id),
+        type: 'math',
+        id: n.id,
+        selected: n.id === selected,
+        position: { x: n.x, y: n.y },
+        data: {
+          ...n,
+          exact: a.values.get(n.id)?.exact,
+          issue: a.issues.get(n.id),
+          inactive: !a.live.has(n.id),
+        },
+        ariaLabel: nameOf(n),
+      })),
+    [graph, a, selected, sizes],
+  )
   function pick(id: string) {
     select(id)
     highlight('')
@@ -517,9 +525,19 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
               snapshotEdit()
             }}
             onNodesChange={(changes) => {
-              if (Array.from(changes).some((c) => c.type === 'position' && c.position)) {
+              const updates = Array.from(changes)
+              if (updates.some((c) => c.type === 'dimensions' && c.dimensions)) {
+                setSizes((previous) => {
+                  const next = new Map(graph.map((n) => [n.id, previous.get(n.id)]))
+                  for (const c of updates) {
+                    if (c.type === 'dimensions' && c.dimensions) next.set(c.id, c.dimensions)
+                  }
+                  return next
+                })
+              }
+              if (updates.some((c) => c.type === 'position' && c.position)) {
                 const next = [...graph]
-                for (const c of changes)
+                for (const c of updates)
                   if (c.type === 'position' && c.position) {
                     const i = next.findIndex((n) => n.id === c.id)
                     if (i >= 0)
