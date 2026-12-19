@@ -22,7 +22,7 @@
 }
 .bpFilters button[aria-pressed='true'],
 .bpViews button[aria-pressed='true'] {
-  border-color: #151515;
+  border-color: var(--ink);
   color: var(--ink);
 }
 .bpFilters span,
@@ -32,8 +32,8 @@
 }
 .bpFilters button:hover,
 .bpViews button:hover {
-  color: #000;
-  border-color: #999;
+  color: var(--emphasis);
+  border-color: var(--wire);
 }
 .bpSplit {
   display: grid;
@@ -86,7 +86,7 @@
   max-height: max(380px, calc(100dvh - 360px));
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #ddd transparent;
+  scrollbar-color: var(--border) transparent;
   padding: 0 5px 0 0;
 }
 .bpList button {
@@ -106,8 +106,8 @@
   outline-offset: -2px;
 }
 .bpList button[aria-pressed='true'] {
-  background: #f3f3f2;
-  border-color: #dededc;
+  background: var(--selected);
+  border-color: var(--border);
 }
 .bpList button:hover {
   background: var(--paper);
@@ -115,7 +115,7 @@
 .bpList .thumb {
   width: 42px;
   height: 42px;
-  background: white;
+  background: var(--control);
 }
 .bpList button > span:nth-child(2) {
   min-width: 0;
@@ -144,7 +144,7 @@
   min-width: 0;
 }
 .bpDetails {
-  border: 1px solid #dcdcd9;
+  border: 1px solid var(--border);
   border-radius: 15px;
   box-shadow: 0 3px 9px #00000004;
   overflow: hidden;
@@ -180,9 +180,9 @@
 .bpDiagram {
   height: clamp(182px, 23vh, 252px);
   background:
-    radial-gradient(#dededc 0.8px, transparent 1px) 0 0/13px 13px,
-    #fafaf9;
-  border: 1px solid #e8e8e5;
+    radial-gradient(var(--grid) 0.8px, transparent 1px) 0 0/13px 13px,
+    var(--paper);
+  border: 1px solid var(--selected);
   border-radius: 9px;
   display: flex;
   justify-content: center;
@@ -275,7 +275,7 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  background: white;
+  background: var(--control);
 }
 .bpSource small {
   padding: 10px 15px 0;

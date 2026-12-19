@@ -103,7 +103,7 @@ function Diagram({
                     ' ' +
                     y
                   }
-                  stroke={chosen === n.id || chosen === d ? '#141414' : '#aaa'}
+                  stroke={chosen === n.id || chosen === d ? 'var(--ink)' : 'var(--edge)'}
                   strokeWidth={chosen === n.id ? 2 : 1.4}
                   fill="none"
                   strokeDasharray={n.inactive ? '4 4' : ''}

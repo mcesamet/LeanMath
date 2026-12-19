@@ -84,7 +84,7 @@ function Diagram({ circuit }: { circuit: Circuit }) {
               key={n.id + ':' + i}
               d={`M ${from.x + 100} ${from.y} C ${from.x + 192} ${from.y} ${n.x - 192} ${end} ${n.x - 100} ${end}`}
               fill="none"
-              stroke="#898989"
+              stroke="var(--wire)"
               strokeWidth={2.5}
             />
           )
@@ -92,7 +92,7 @@ function Diagram({ circuit }: { circuit: Circuit }) {
       )}
       {nodes.map((n) => {
         const out = n.op === 'result',
-          ink = out ? 'white' : '#222'
+          ink = out ? 'var(--surface)' : 'var(--ink)'
         const title = n.op === 'atom' ? n.label || 'Input' : catalog[n.op].title
         const value = a.values.get(n.id)!
         return (
@@ -106,8 +106,8 @@ function Diagram({ circuit }: { circuit: Circuit }) {
               width="200"
               height="98"
               rx="15"
-              fill={out ? '#191919' : 'white'}
-              stroke={out ? '#191919' : '#bcbcbc'}
+              fill={out ? 'var(--ink)' : 'var(--surface)'}
+              stroke={out ? 'var(--ink)' : 'var(--edge)'}
               strokeWidth={2}
             />
             <text y="-8" fontSize="23" fontWeight="500">
@@ -122,9 +122,9 @@ function Diagram({ circuit }: { circuit: Circuit }) {
                 cx="-100"
                 cy={(i - (n.inputs.length - 1) / 2) * 28}
                 r="6"
-                stroke="#555"
+                stroke="var(--secondary)"
                 strokeWidth="2"
-                fill="white"
+                fill="var(--surface)"
               />
             ))}
             {!out && <circle cx="100" r="6" />}

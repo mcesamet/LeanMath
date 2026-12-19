@@ -1,4 +1,5 @@
 'use client'
+import { useTheme } from './Theme'
 import { useState, useEffect, useRef, ReactNode } from 'react'
 import {
   FolderOpen,
@@ -153,6 +154,7 @@ export default function Studio({ initial, demo = false }: { initial: Workspace; 
   )
 }
 function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean }) {
+  const theme = useTheme()
   const [draft, setDraft] = useState<Circuit>([]),
     [template, setTemplate] = useState('bayes')
   const [steps, setSteps] = useState<Step[]>([])
@@ -622,6 +624,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
             <span>Search</span>
             <kbd>Ctrl K</kbd>
           </button>
+          {theme.toggle}
           <button className="icon help" aria-label="Help" onClick={() => popup('Workspace guide')}>
             <CircleHelp />
           </button>
@@ -1179,6 +1182,7 @@ function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean })
           {page === 7 && (
             <section>
               <h2>{demo ? 'Demo workspace' : 'Local workspace'}</h2>
+              {theme.settings}
               {!demo && <Brain />}
               <p>
                 {demo

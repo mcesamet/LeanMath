@@ -10,7 +10,16 @@ export const metadata = {
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved browser preference before the first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('leanmath.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   )

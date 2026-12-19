@@ -5,7 +5,7 @@ dialog.devview {
   padding: 0;
   margin: auto;
   overflow: auto;
-  color: #222;
+  color: var(--ink);
   font-size: 13px;
 }
 .devtop,
@@ -14,7 +14,7 @@ dialog.devview {
   align-items: center;
   gap: 8px;
   padding: 14px 18px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
 .devtop strong {
@@ -52,7 +52,7 @@ dialog.devview {
 .devinfo {
   padding: 9px 18px;
   font-size: 11px;
-  background: #f4f4f4;
+  background: var(--muted);
   overflow-wrap: anywhere;
 }
 .devlines {
@@ -85,13 +85,13 @@ dialog.devview {
 }
 .devproc {
   overflow: auto;
-  border-left: 1px solid #ddd;
+  border-left: 1px solid var(--border);
   padding: 20px;
   overflow-wrap: anywhere;
 }
 .devproc .row strong {
   font-size: 11px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   padding: 4px 9px;
   border-radius: 20px;
 }
@@ -100,7 +100,7 @@ dialog.devview {
 .devproc li div,
 .devproc li span {
   font-size: 12px;
-  color: #626262;
+  color: var(--dim);
 }
 .devproc ol {
   padding-left: 18px;
@@ -108,7 +108,7 @@ dialog.devview {
 }
 .devproc li {
   padding: 7px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--hover);
 }
 .devproc li span {
   float: right;
@@ -121,7 +121,7 @@ dialog.devview {
   font: 11px/1.6 var(--mono);
   padding: 12px;
   border-radius: 8px;
-  background: #f6f6f6;
+  background: var(--muted);
   border: 0;
   overflow-wrap: anywhere;
 }

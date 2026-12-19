@@ -4,7 +4,10 @@
 
 Build probability algorithms, compare evaluation strategies and check the corresponding theorems with Lean 4 and Mathlib. LeanMath Studio is a local, single-user Next.js workspace. A separate Docker worker checks generated Lean source offline.
 
-![Projects dashboard with numerical and formally verified examples](docs/dashboard.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+  <img alt="LeanMath projects dashboard" src="docs/dashboard.png">
+</picture>
 
 ## Quickstart
 
@@ -27,6 +30,10 @@ docker compose ps
 On Linux, ensure that the workspace directory and its engine subdirectory are writable by container UID 1000. On the prepared Windows Desktop, double-click **Open Studio.cmd** to start the installed images. Use **Build Studio.cmd** after changing source or for the first build from a Windows checkout. Its source-only build context handles redirected Desktop paths.
 
 Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `docker compose down` or **Stop Studio.cmd**. Saved data stays in `local/workspace`. The repository contains source, manifests and lockfiles. The Windows compiler, editor, local data, installed modules and caches are excluded.
+
+## Appearance
+
+Studio follows your system theme by default. Use the moon or sun in the header to switch immediately, or choose **Workspace settings → Appearance → System, Light or Dark**. The preference stays in this browser, synchronizes across tabs and leaves projects and proof records unchanged. If the browser blocks local storage, the choice lasts until you reload.
 
 ## Reusable probability blueprints
 

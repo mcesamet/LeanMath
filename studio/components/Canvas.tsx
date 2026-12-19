@@ -254,7 +254,8 @@ function Editor({
           targetHandle: String(i),
           selected: id === edge,
           style: {
-            stroke: id === edge ? '#111' : a.live.has(b.id) ? '#636363' : '#bbb',
+            stroke:
+              id === edge ? 'var(--ink)' : a.live.has(b.id) ? 'var(--secondary)' : 'var(--edge)',
             strokeWidth: id === edge ? 3.5 : 1.8,
             strokeDasharray: a.live.has(b.id) ? undefined : '5 4',
           },
@@ -619,9 +620,9 @@ function Editor({
               highlight(e.id)
             }}
             onConnect={(c) => connect(c.source, c.target, Number(c.targetHandle))}
-            connectionLineStyle={{ stroke: '#181818', strokeWidth: 2 }}
+            connectionLineStyle={{ stroke: 'var(--ink)', strokeWidth: 2 }}
           >
-            <Background gap={19} size={1.1} color="#cacaca" />
+            <Background gap={19} size={1.1} color="var(--grid)" />
           </ReactFlow>
           <div className="canvasMeta">
             {graph.length} nodes <span>·</span> {edges.length} wires

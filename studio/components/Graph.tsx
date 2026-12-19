@@ -58,12 +58,12 @@ function mesh(rho: number) {
           gradientUnits="userSpaceOnUse"
           gradientTransform="scale(1 250)"
         >
-          <stop stopColor="#fff" />
-          <stop offset=".7" stopColor="#f6f6f5" />
-          <stop offset="1" stopColor="#eee" />
+          <stop stopColor="var(--surface)" />
+          <stop offset=".7" stopColor="var(--muted)" />
+          <stop offset="1" stopColor="var(--hover)" />
         </linearGradient>
       </defs>
-      <g fill="none" stroke="#bdbdbb" strokeWidth=".8">
+      <g fill="none" stroke="var(--edge)" strokeWidth=".8">
         <path
           d="M10 165 L275 246 L547 131 M82 209 L401 74 M111 76 L517 207"
           strokeDasharray="3 5"
@@ -71,14 +71,14 @@ function mesh(rho: number) {
         {grid}
         <path
           d="M28 151V43m-3 20h6m-6 26h6m-6 26h6m-6 26h6 M28 99L187 166"
-          stroke="#999"
+          stroke="var(--wire)"
           strokeDasharray="3 3"
         />
       </g>
-      <g stroke="#242423" strokeWidth=".83" fill="none" strokeLinejoin="round">
+      <g stroke="var(--ink)" strokeWidth=".83" fill="none" strokeLinejoin="round">
         {strips}
       </g>
-      <g fontStyle="italic" fontSize="15" fontFamily="Georgia" fill="#555">
+      <g fontStyle="italic" fontSize="15" fontFamily="Georgia" fill="var(--secondary)">
         <text x="16" y="34">
           f(x, y)
         </text>
@@ -141,7 +141,7 @@ export const Graph = memo(function Graph({
                   n.y
                 }
                 fill="none"
-                stroke="#888"
+                stroke="var(--wire)"
                 strokeWidth={mini ? 13 : 4}
               />
             ) : null
@@ -155,11 +155,16 @@ export const Graph = memo(function Graph({
               width="130"
               height="80"
               rx="14"
-              fill={n.op === 'result' ? '#222' : 'white'}
-              stroke="#333"
+              fill={n.op === 'result' ? 'var(--ink)' : 'var(--surface)'}
+              stroke="var(--ink)"
               strokeWidth={mini ? 12 : 4}
             />
-            <circle cx={n.x} cy={n.y} r="14" fill={n.op === 'result' ? 'white' : '#333'} />
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r="14"
+              fill={n.op === 'result' ? 'var(--surface)' : 'var(--ink)'}
+            />
           </g>
         ))}
       </svg>
@@ -175,7 +180,7 @@ export const Graph = memo(function Graph({
     const pts = list.map((v, i) => [40 + i * dx, 201 - v * 164])
     return (
       <svg viewBox="0 0 520 240" aria-label="Probability by calculation step">
-        <path d="M35 37H484 M35 119H484 M35 201H484" stroke="#bbb" strokeDasharray="5 5" />
+        <path d="M35 37H484 M35 119H484 M35 201H484" stroke="var(--edge)" strokeDasharray="5 5" />
         <polyline
           points={pts.map((p) => p.join(',')).join(' ')}
           fill="none"
@@ -242,7 +247,9 @@ export const Graph = memo(function Graph({
     dx = (w - 10) / points.length
   return (
     <svg viewBox={'0 0 ' + w + ' ' + h} role="img" aria-label="Model shape preview">
-      {!mini && <path d="M5 6V229H515M5 173H515M5 117H515M5 61H515" stroke="#dedede" fill="none" />}
+      {!mini && (
+        <path d="M5 6V229H515M5 173H515M5 117H515M5 61H515" stroke="var(--border)" fill="none" />
+      )}
       {bars ? (
         points.map((p, i) => (
           <rect

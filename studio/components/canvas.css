@@ -6,7 +6,7 @@
   padding: 0 24px;
   height: 66px;
   margin: 0;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--line);
 }
 .canvasPage h1 {
   font-size: 22px;
@@ -17,7 +17,7 @@
   flex-direction: column;
   height: calc(100dvh - 131px);
   min-height: 590px;
-  color: #202020;
+  color: var(--ink);
 }
 .creator button {
   min-height: 32px;
@@ -52,14 +52,14 @@
 .creator .ctool {
   gap: 8px;
   padding: 12px 20px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
   overflow: auto;
 }
 .creator .toolGroup {
   gap: 2px;
 }
 .creator .ctool .toolGroup {
-  border-left: 1px solid #ddd;
+  border-left: 1px solid var(--border);
   padding-left: 8px;
 }
 .creator .toolGroup button,
@@ -78,7 +78,7 @@
 .creator .ctabs button:hover,
 .creator .nodeMenu button:hover,
 .creator .traceNode:hover {
-  background: #ededed;
+  background: var(--hover);
 }
 .creator .toolSpace {
   flex: 1;
@@ -91,16 +91,16 @@
 }
 .stage {
   position: relative;
-  background: #f7f7f7;
+  background: var(--paper);
   overflow: hidden;
   isolation: isolate;
 }
 .stage .react-flow {
-  --xy-edge-stroke-selected: #151515;
+  --xy-edge-stroke-selected: var(--ink);
   --xy-attribution-background-color: transparent;
 }
 .stage .react-flow__attribution a {
-  color: #737373;
+  color: var(--dim);
   font-size: 10px;
   padding: 4px;
 }
@@ -109,36 +109,36 @@
   font-size: 13px;
 }
 .mathBlock {
-  background: #fff;
+  background: var(--surface);
   border-radius: 11px;
-  border: 1px solid #aaa;
+  border: 1px solid var(--edge);
   box-shadow:
     0 3px 8px #0001,
     0 1px 2px #0001;
   line-height: 1.3;
 }
 .mathBlock.chosen {
-  outline: 2px solid #1d1d1d;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   box-shadow: 0 5px 18px #0002;
 }
 .mathBlock.scratch {
   border-style: dashed;
-  border-color: #999;
+  border-color: var(--wire);
 }
 .mathBlock .blockTitle {
-  background: #eee;
+  background: var(--hover);
   gap: 8px;
   padding: 0 13px;
   height: 40px;
   border-radius: 10px 10px 0 0;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 .mathBlock.result .blockTitle,
 .mathBlock.chosen .blockTitle {
-  background: #212121;
-  color: white;
-  border-color: #212121;
+  background: var(--ink);
+  color: var(--inverse);
+  border-color: var(--ink);
 }
 .mathBlock strong,
 .mathBlock b,
@@ -158,7 +158,7 @@
   height: 32px;
   line-height: 32px;
   font-size: 12px;
-  color: #444;
+  color: var(--secondary);
 }
 .mathBlock .port:nth-child(2) {
   margin-top: 5px;
@@ -168,7 +168,7 @@
   gap: 12px;
   justify-content: space-between;
   font-size: 12px;
-  color: #545454;
+  color: var(--secondary);
   font-variant-numeric: tabular-nums;
 }
 .mathBlock .reading span {
@@ -177,7 +177,7 @@
   text-overflow: ellipsis;
 }
 .mathBlock:not(.atom) .reading {
-  border-top: 1px solid #e9e9e9;
+  border-top: 1px solid var(--selected);
   margin-top: 5px;
 }
 .mathBlock .reading b {
@@ -185,7 +185,7 @@
     600 15px ui-monospace,
     Consolas,
     monospace;
-  color: #191919;
+  color: var(--ink);
 }
 .mathBlock.result .reading b {
   font-size: 20px;
@@ -193,18 +193,18 @@
 .mathBlock .react-flow__handle {
   width: 13px;
   height: 13px;
-  border: 2px solid #222;
-  background: white;
+  border: 2px solid var(--ink);
+  background: var(--surface);
   cursor: crosshair;
 }
 .mathBlock .wired {
-  background: #303030;
-  border: 2px solid white;
-  box-shadow: 0 0 0 1px #333;
+  background: var(--ink);
+  border: 2px solid var(--control);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 .mathBlock .react-flow__handle:hover,
 .mathBlock .react-flow__handle.connectingto {
-  box-shadow: 0 0 0 5px #0002;
+  box-shadow: 0 0 0 5px var(--edge);
 }
 .creator .canvasMeta,
 .creator .zoomStrip,
@@ -212,9 +212,9 @@
 .creator .cNotice {
   position: absolute;
   z-index: 6;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 2px 7px #0000000a;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 9px;
   left: 18px;
 }
@@ -223,7 +223,7 @@
   padding: 6px 10px;
   gap: 6px;
   font-size: 11px;
-  color: #595959;
+  color: var(--secondary);
   pointer-events: none;
 }
 .creator .zoomStrip {
@@ -237,7 +237,7 @@
   font-variant-numeric: tabular-nums;
 }
 .creator .zoomStrip button:last-child {
-  border-left: 1px solid #ddd;
+  border-left: 1px solid var(--border);
   border-radius: 0 7px 7px 0;
 }
 .nodeMenu {
@@ -255,11 +255,11 @@
 }
 .creator .nodeMenu button svg:last-child {
   margin-left: auto;
-  color: #777;
+  color: var(--dim);
 }
 .creator .searchNode {
   gap: 7px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
   padding: 0 4px 6px;
 }
 .creator .searchNode input {
@@ -282,8 +282,8 @@
 }
 .creator .detailsPane {
   overflow: auto;
-  background: #fff;
-  border-left: 1px solid #ddd;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
   font-size: 13px;
 }
 .proofCard,
@@ -293,7 +293,7 @@
 .creator small {
   display: block;
   text-transform: uppercase;
-  color: #626262;
+  color: var(--dim);
   letter-spacing: 1.2px;
   font-size: 10px;
   font-weight: 650;
@@ -307,7 +307,7 @@
   gap: 5px;
   padding: 4px 8px;
   border-radius: 20px;
-  background: #f2f2f2;
+  background: var(--muted);
 }
 .exactRead {
   font-weight: 530;
@@ -319,17 +319,17 @@
 }
 .decRead {
   font-size: 12px;
-  color: #505050;
+  color: var(--secondary);
   font-variant-numeric: tabular-nums;
 }
 .scaleTrack {
   height: 5px;
-  background: #e8e8e8;
+  background: var(--selected);
   margin: 12px 0;
   border-radius: 5px;
 }
 .scaleTrack div {
-  background: #222;
+  background: var(--ink);
   height: 100%;
   border-radius: 5px;
 }
@@ -342,7 +342,7 @@
   text-decoration: underline;
 }
 .creator .ctabs {
-  border-block: 1px solid #ddd;
+  border-block: 1px solid var(--border);
   justify-content: space-around;
   padding: 0 8px;
 }
@@ -350,16 +350,16 @@
   height: 44px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
-  color: #666;
+  color: var(--dim);
 }
 .creator .ctabs button[aria-pressed='true'] {
-  color: #151515;
-  border-color: #151515;
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .creator p {
   font-size: 12px;
   line-height: 1.6;
-  color: #626262;
+  color: var(--dim);
   margin: 8px 0 14px;
 }
 .cpanel label {
@@ -391,7 +391,7 @@
   min-height: 37px;
 }
 .creator .traceNode span {
-  color: #777;
+  color: var(--dim);
   flex: none;
 }
 .creator .traceNode code {
@@ -400,10 +400,10 @@
 }
 .creator .cbar {
   gap: 8px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--border);
   min-height: 33px;
   font-size: 11px;
-  color: #666;
+  color: var(--dim);
   padding: 0 20px;
 }
 @media (max-width: 1050px) {
@@ -444,7 +444,7 @@
   }
   .creator .detailsPane {
     border: 0;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--border);
   }
   .creator .ctool {
     flex-wrap: wrap;

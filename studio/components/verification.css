@@ -72,7 +72,7 @@
 .vdetail small,
 .brain small {
   font-size: 12px;
-  color: #666;
+  color: var(--dim);
 }
 .verifier button,
 .brain button {
@@ -93,7 +93,7 @@
   gap: 4px;
 }
 .verifier .vprogress button {
-  background: #e3e3e3;
+  background: var(--line);
   min-height: 5px;
   height: 5px;
   padding: 0;
@@ -102,18 +102,18 @@
   min-width: 0;
 }
 .verifier .vprogress .vVerified {
-  background: #202020;
+  background: var(--ink);
 }
 .verifier .vprogress :is(.vInvalid, .vFailed, .vBlocked) {
-  background: repeating-linear-gradient(110deg, #222 0 3px, #ddd 3px 6px);
+  background: repeating-linear-gradient(110deg, var(--ink) 0 3px, var(--border) 3px 6px);
 }
 .verifier .vprogress button:hover {
-  box-shadow: 0 0 0 2px #aaa;
+  box-shadow: 0 0 0 2px var(--edge);
 }
 .vsplit {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr);
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--border);
 }
 .vleft,
 .vright {
@@ -128,8 +128,8 @@
 }
 .vtools button[aria-pressed='true'],
 .vsearch button[aria-pressed='true'] {
-  background: #242424;
-  color: white;
+  background: var(--ink);
+  color: var(--inverse);
 }
 .vrow .vtools {
   gap: 4px;
@@ -138,8 +138,8 @@
   padding: 0 7px;
 }
 .vmap {
-  background-color: #f8f8f8;
-  background-image: radial-gradient(#d1d1d1 0.9px, transparent 1px);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--grid) 0.9px, transparent 1px);
   background-size: 17px 17px;
   overflow: auto;
   flex: 1;
@@ -147,7 +147,7 @@
   align-items: center;
   min-height: 300px;
   max-height: 580px;
-  border-block: 1px solid #ddd;
+  border-block: 1px solid var(--border);
 }
 .vmap > div > svg {
   position: absolute;
@@ -160,7 +160,7 @@
   width: 146px;
   padding: 9px 10px;
   text-align: left;
-  border: 1px solid #a6a6a6;
+  border: 1px solid var(--edge);
   box-shadow: 0 2px 5px #0001;
 }
 .proofNode strong,
@@ -176,10 +176,10 @@ div.vlist strong,
   margin-bottom: 7px;
 }
 .verifier .proofNode[aria-pressed='true'] {
-  background: #202020;
-  color: white;
-  border-color: #161616;
-  outline: 1px solid #222;
+  background: var(--ink);
+  color: var(--inverse);
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
   outline-offset: 3px;
 }
 .verifier .proofNode:is(.vInvalid, .vFailed, .vBlocked) {
@@ -188,7 +188,7 @@ div.vlist strong,
 }
 .verifier .proofNode.vUnused {
   border-style: dashed;
-  color: #707070;
+  color: var(--dim);
 }
 .proofNode code {
   font-size: 11px;
@@ -202,11 +202,11 @@ div.vlist strong,
 .vtitle .vstate {
   border-radius: 20px;
   padding: 5px 8px;
-  background: #efefef;
+  background: var(--hover);
 }
 .vtitle .vVerified {
-  background: #222;
-  color: white;
+  background: var(--ink);
+  color: var(--inverse);
 }
 .vbottom {
   padding: 11px 18px;
@@ -218,11 +218,11 @@ div.vlist strong,
   padding: 0 5px;
 }
 .vright {
-  border-left: 1px solid #ddd;
+  border-left: 1px solid var(--border);
 }
 .vnav {
   height: 54px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
   padding: 0 14px;
   gap: 3px;
   justify-content: space-between;
@@ -232,13 +232,13 @@ div.vlist strong,
   border: none;
   border-radius: 0;
   border-bottom: 2px solid transparent;
-  color: #777;
+  color: var(--dim);
   padding: 0 7px;
   box-shadow: none;
 }
 .vnav button[aria-pressed='true'] {
-  border-color: #1a1a1a;
-  color: #151515;
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .vdetail {
   padding: 12px 20px 18px;
@@ -259,12 +259,12 @@ div.vlist strong,
 .brain p {
   font-size: 12px;
   line-height: 1.55;
-  color: #565656;
+  color: var(--secondary);
   margin: 10px 0 14px;
 }
 .vformula {
   display: block;
-  background: #f5f5f5;
+  background: var(--muted);
   padding: 12px 14px;
   border-radius: 7px;
   font-size: 13px;
@@ -273,17 +273,17 @@ div.vlist strong,
 .vpair {
   padding: 8px 0;
   font-size: 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--hover);
 }
 .vpair span {
   flex: none;
-  color: #666;
+  color: var(--dim);
 }
 .vclaim,
 .vissue {
   align-items: flex-start;
   padding: 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 .vclaim > svg {
@@ -326,16 +326,16 @@ div.vlist {
   justify-content: start;
   min-height: 52px;
   border: none;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--hover);
   gap: 11px;
   box-shadow: none;
 }
 div.vlist button[aria-pressed='true'] {
-  background: #f0f0f0;
-  box-shadow: inset 2px 0 #222;
+  background: var(--hover);
+  box-shadow: inset 2px 0 var(--ink);
 }
 div.vlist button > span:first-child {
-  color: #777;
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 div.vlist button code {
@@ -390,13 +390,13 @@ div.vlist .vstate {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: 11px/1.6 var(--mono);
-  background: #f7f7f7;
+  background: var(--paper);
   padding: 9px;
   max-height: 260px;
   overflow: auto;
 }
 .brain .advice {
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--border);
   margin-top: 16px;
   padding: 14px 0;
 }
@@ -439,7 +439,7 @@ div.vlist .vstate {
   }
   .vright {
     border-left: 0;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--border);
   }
   .vdetail {
     max-height: none;

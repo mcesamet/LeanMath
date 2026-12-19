@@ -38,6 +38,40 @@ try {
   );
   await page.goto(base, { waitUntil: "networkidle" });
   await badge("Binomial distribution", "Numerical").waitFor();
+  await page.emulateMedia({ colorScheme: "light" });
+  const background = () =>
+    page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const navText = () =>
+    page
+      .locator(".nav")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color);
+  const light = await background();
+  const lightText = await navText();
+  const otherTab = await page.context().newPage();
+  await otherTab.goto(base, { waitUntil: "networkidle" });
+  await btn("Switch to dark theme");
+  const dark = await background();
+  assert.notEqual(dark, light);
+  assert.notEqual(await navText(), lightText);
+  await otherTab
+    .getByRole("button", { name: "Switch to light theme" })
+    .waitFor();
+  await otherTab.close();
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await background(), dark);
+  await btn("Workspace settings");
+  await btn("System");
+  assert.equal(await background(), light);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Switch to light theme" }).waitFor();
+  assert.equal(await background(), dark);
+  await btn("Light");
+  assert.equal(await background(), light);
+  await btn("Dark");
+  await btn("Projects");
+  await shot("dashboard-dark");
+  console.log("PASS light, dark, reload and live system theme changes");
   await btn("LeanMathEngine");
   await page.getByText("Worker ready", { exact: true }).waitFor();
   await verify();
