@@ -57,6 +57,7 @@ import { compile } from '../lib/algorithm'
 import type { Project } from '../lib/models'
 import type { Snapshot } from '../lib/records'
 import './canvas.css'
+import { Developer } from './Developer'
 import { Brain } from './Brain'
 import { mark } from './Verifier'
 import { review, type Verdict } from '../lib/verification'
@@ -504,6 +505,13 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
           />
         </div>
         <span className="toolSpace" />
+        <Developer
+          project={{ ...project, circuit: graph }}
+          snapshot={snapshot}
+          draft={dirty}
+          verify={() => action(-1)}
+          disabled={busy || !!pending || !src}
+        />
         <button onClick={create}>
           <Plus />
           New graph

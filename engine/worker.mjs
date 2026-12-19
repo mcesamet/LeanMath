@@ -3,6 +3,8 @@ import {
   writeFileSync,
   renameSync,
   mkdirSync,
+  mkdtempSync,
+  rmdirSync,
   readdirSync,
   unlinkSync,
   existsSync,
@@ -23,7 +25,9 @@ const compiler = digest(
   Buffer.concat([readFileSync("algorithm.ts"), readFileSync("circuit.ts")]),
 );
 const manifest = digest(readFileSync("lake-manifest.json"));
+const workerHash = digest(readFileSync("worker.mjs"));
 const runtime = {
+  workerHash,
   version,
   library,
   compiler,
@@ -35,19 +39,42 @@ function pulse() {
   put("health.json", { ...runtime, time: Date.now() });
 }
 mkdirSync(dir, { recursive: true });
+// Fixed source files from this image, never runtime data or environment variables.
+put("implementation.json", {
+  compiler,
+  library,
+  workerHash,
+  files: Object.fromEntries(
+    ["worker.mjs", "algorithm.ts", "circuit.ts", "LeanMath/Engine.lean"].map(
+      (f) => [f, readFileSync(f, "utf8")],
+    ),
+  ),
+});
 pulse();
 setInterval(pulse, 5000);
-async function verify(source, id) {
-  const file = "/tmp/Proof.lean";
+async function verify(source, id, result) {
+  const scratch = mkdtempSync("/tmp/leanmath-");
+  const file = scratch + "/Proof.lean";
   writeFileSync(file, source);
   try {
     return await new Promise((resolve, reject) => {
-      const ps = spawn("/opt/lean/bin/lean", ["-j2", "-M3072", file], {
+      const command = ["/opt/lean/bin/lean", "-j2", "-M3072", file];
+      result.command = command;
+      const ps = spawn(command[0], command.slice(1), {
         env: { ...process.env, LEAN_PATH: leanPath },
         stdio: ["ignore", "pipe", "pipe"],
       });
       let log = "",
         reason = "";
+      ps.once("spawn", () => {
+        result.events.push({
+          at: Date.now(),
+          step: "Started Lean",
+          detail: "PID " + ps.pid,
+        });
+        put(id + ".json", result);
+      });
+      let published = 0;
       const end = (why) => {
         reason = why;
         ps.kill("SIGKILL");
@@ -62,10 +89,21 @@ async function verify(source, id) {
       for (const stream of [ps.stdout, ps.stderr])
         stream.on("data", (d) => {
           log += d.toString();
+          if (Date.now() - published >= 300) {
+            published = Date.now();
+            result.log = log.slice(0, 10000);
+            put(id + ".json", result);
+          }
           if (log.length > 40000) end("Diagnostic limit exceeded.");
         });
       ps.on("error", reject);
-      ps.on("close", (code) => {
+      ps.on("close", (code, signal) => {
+        result.exitCode = code;
+        result.events.push({
+          at: Date.now(),
+          step: "Lean exited",
+          detail: signal || "Exit code " + code,
+        });
         clearTimeout(timeout);
         clearInterval(cancel);
         const {
@@ -79,11 +117,21 @@ async function verify(source, id) {
           code === 0 && !reason && complete && !/sorry|admit|error:/i.test(log);
         if (!reason && code === 0 && !complete)
           log +=
-            "\
-Missing reports " +
+            "\nMissing reports " +
             missing.join(", ") +
             " / unexpected axioms " +
             forbidden.join(", ");
+        result.events.push({
+          at: Date.now(),
+          step: "Audited declarations",
+          detail:
+            Object.keys(reports).length +
+            " reports · " +
+            missing.length +
+            " missing · " +
+            forbidden.length +
+            " unexpected axioms",
+        });
         resolve({
           status:
             reason === "Cancelled" ? "cancelled" : ok ? "verified" : "failed",
@@ -98,6 +146,7 @@ Missing reports " +
     });
   } finally {
     unlinkSync(file);
+    rmdirSync(scratch);
   }
 }
 async function run(job, id) {
@@ -108,10 +157,19 @@ async function run(job, id) {
     key: job.key,
     created: job.created,
     start,
+    events: [
+      { at: job.created, step: "Queued" },
+      { at: start, step: "Worker accepted job" },
+    ],
     ...runtime,
   };
   try {
     const input = normalize(job.input);
+    result.events.push({
+      at: Date.now(),
+      step: "Normalized inputs",
+      detail: "Model " + input.model,
+    });
     const source = compile(input);
     const hash = digest(source);
     if (
@@ -123,9 +181,14 @@ async function run(job, id) {
       throw Error(
         "Job and compiler disagree. Refresh the workspace and rebuild the engine.",
       );
+    result.events.push({
+      at: Date.now(),
+      step: "Generated Lean and matched fingerprints",
+      detail: source.split("\n").length + " lines",
+    });
     Object.assign(result, { input, hash, source, status: "running" });
     put(id + ".json", result);
-    Object.assign(result, await verify(source, id));
+    Object.assign(result, await verify(source, id, result));
   } catch (e) {
     result.status = "failed";
     result.log = e.message;
@@ -135,8 +198,21 @@ async function run(job, id) {
     result.status = "cancelled";
     unlinkSync(dir + "/" + id + ".cancel");
   }
+  result.events.push({
+    at: result.finish,
+    step: result.status,
+    detail: result.finish - start + " ms",
+  });
   put(id + ".json", result);
-  console.log(id, result.status, result.finish - start + "ms");
+  console.log(
+    JSON.stringify({
+      job: id,
+      status: result.status,
+      elapsedMs: result.finish - start,
+      waitMs: start - job.created,
+      exitCode: result.exitCode,
+    }),
+  );
 }
 const finished = new Set();
 async function loop() {

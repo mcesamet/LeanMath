@@ -32,6 +32,7 @@ import { format, models, type Project } from '../lib/models'
 import type { Snapshot, EngineRecord } from '../lib/records'
 import { analyze, catalog } from '../lib/circuit'
 import './engine.css'
+import { Developer } from './Developer'
 import { Verifier } from './Verifier'
 
 export function Steps({ steps, onChange }: { steps: Step[]; onChange: (v: Step[]) => void }) {
@@ -284,6 +285,12 @@ export function Engine({ project: p, rev, full = false, open, edit, focus }: Pro
             </p>
           </div>
           <div className="engineButtons">
+            <Developer
+              project={p}
+              snapshot={data}
+              verify={() => act('submit')}
+              disabled={busy || !!pending || !online}
+            />
             {pending ? (
               <button onClick={() => act('cancel', latest.id)} disabled={busy}>
                 <Square />

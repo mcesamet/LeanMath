@@ -175,6 +175,27 @@ try {
   const explorer = page.locator(".verifier");
   await explorer.getByText("5 of 5 obligations verified").waitFor();
   assert.equal(await explorer.locator(".proofNode.vVerified").count(), 5);
+  await btn("Developer");
+  const consoleView = page.getByRole("dialog", { name: "Developer console" });
+  await consoleView.getByText("Audited declarations").waitFor();
+  await consoleView
+    .getByText(/-M3072/)
+    .first()
+    .waitFor();
+  await consoleView.getByLabel("Source file").selectOption("worker.mjs");
+  await consoleView.getByLabel("Filter source lines").fill("spawn(");
+  await consoleView
+    .locator(".devlines")
+    .getByText(/spawn\(/)
+    .first()
+    .waitFor();
+  await consoleView.getByLabel("Source file").selectOption("brain.ts");
+  await consoleView
+    .locator(".devlines")
+    .getByText(/gpt-6.3-astra/)
+    .first()
+    .waitFor();
+  await btn("Close developer console");
   await btn("Inspect Bayes update · Verified");
   await explorer.getByText("7/20", { exact: true }).waitFor();
   await btn("Inspect proof");

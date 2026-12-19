@@ -116,8 +116,18 @@ export async function POST(req: Request) {
     const active = all.filter(pending)
     const duplicate = active.find((j) => j.project === p.id && j.key === key)
     if (duplicate) return reply({ id: duplicate.id })
-    if (active.length >= 12)
+    const demo = process.env.LEANMATH_DEMO === '1'
+    if (active.length >= (demo ? 2 : 12))
       return reply({ error: 'Queue is full. Try again after a run finishes.' }, 429)
+    if (demo) {
+      if (all.filter((j) => j.created > Date.now() - 3600000).length >= 24)
+        return reply({ error: 'Hourly demo proof limit reached.' }, 429)
+      for (const old of all.filter((j) => !pending(j)).slice(79)) {
+        try {
+          unlinkSync(join(dir, old.id + '.json'))
+        } catch {}
+      }
+    }
     const id = randomUUID()
     const record = {
       id,

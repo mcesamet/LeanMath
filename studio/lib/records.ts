@@ -16,6 +16,10 @@ export type EngineRecord = {
   current: boolean
   source?: string
   log?: string
+  workerHash?: string
+  command?: string[]
+  events?: { at: number; step: string; detail?: string }[]
+  exitCode?: number | null
   axioms?: string[]
   reports?: Record<string, string[]>
 }

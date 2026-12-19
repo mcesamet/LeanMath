@@ -17,6 +17,7 @@ function reply(data: object, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 function local(req: Request) {
+  if (process.env.LEANMATH_DEMO === '1') return false
   const host = req.headers.get('host')
   return (
     !!host &&

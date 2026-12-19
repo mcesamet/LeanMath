@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -28,6 +29,10 @@ jobs:
           npm run check
           npm test
       - run: docker compose config --quiet
+      - name: Review tracked history and test authenticated request limits
+        run: |
+          node scripts/release-check.mjs
+          node --test demo/gateway.test.mjs
 
   integration:
     name: Lean proofs, Docker and browser
@@ -71,6 +76,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
           npm test
+      - name: Check demo workspace isolation and interrupted proof recovery
+        run: node qa/demo.mjs
       - if: failure()
         run: docker compose logs --tail=80
       - if: always()

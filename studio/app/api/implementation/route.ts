@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+export const dynamic = 'force-dynamic'
+const digest = (s: string) => createHash('sha256').update(s).digest('hex')
+export function GET(req: Request) {
+  if (
+    req.headers.get('x-leanmath') !== 'studio' ||
+    req.headers.get('sec-fetch-site') !== 'same-origin'
+  )
+    return new Response(null, { status: 403 })
+  try {
+    const root = process.env.STUDIO_DATA || join(process.cwd(), '..', 'local', 'workspace')
+    const bundle = JSON.parse(readFileSync(join(root, 'engine', 'implementation.json'), 'utf8'))
+    const files: Record<string, string> = {}
+    for (const file of ['algorithm.ts', 'circuit.ts', 'LeanMath/Engine.lean', 'worker.mjs']) {
+      const text = bundle.files[file]
+      if (typeof text !== 'string') throw Error()
+      files[file] = text
+    }
+    const compiler = digest(files['algorithm.ts'] + files['circuit.ts']),
+      library = digest(files['LeanMath/Engine.lean']),
+      workerHash = digest(files['worker.mjs'])
+    if (
+      compiler !== bundle.compiler ||
+      library !== bundle.library ||
+      workerHash !== bundle.workerHash
+    )
+      throw Error()
+    files['brain.ts'] = readFileSync(join(process.cwd(), 'lib', 'brain.ts'), 'utf8')
+    return Response.json(
+      { compiler, library, workerHash, files },
+      { headers: { 'Cache-Control': 'no-store' } },
+    )
+  } catch {
+    return Response.json(
+      { error: 'Source bundle unavailable. Rebuild the worker to inspect its implementation.' },
+      { status: 503 },
+    )
+  }
+}

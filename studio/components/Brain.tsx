@@ -1,12 +1,20 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { createContext, useContext, useEffect, useState, useRef } from 'react'
 import { KeyRound, BrainCircuit, ArrowRight, LoaderCircle } from 'lucide-react'
 import { model, type Advice } from '../lib/brain'
 import { catalog, type Circuit } from '../lib/circuit'
 import './verification.css'
 type Info = { remaining: number; allowance: number; next: number | null; expires: number | null }
 type Props = { context?: string; apply?: (graph: Circuit) => void; design?: boolean }
-export function Brain({ context, apply, design = false }: Props) {
+export const DemoContext = createContext(false)
+export function Brain(props: Props) {
+  return useContext(DemoContext) ? (
+    <p>AI assistance is disabled in the hosted demo. Use a private local installation for BYOK.</p>
+  ) : (
+    <LocalBrain {...props} />
+  )
+}
+function LocalBrain({ context, apply, design = false }: Props) {
   const key = useRef<HTMLInputElement>(null)
   const [info, set] = useState<Info>(),
     [error, fail] = useState(''),

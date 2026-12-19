@@ -41,7 +41,7 @@ import katex from 'katex'
 import { Project, Workspace, models, compute, checks, format } from '../lib/models'
 import { Engine, Steps, Trace } from './Engine'
 import { compile, starter, type Step, rewrites } from '../lib/algorithm'
-import { Brain } from './Brain'
+import { Brain, DemoContext } from './Brain'
 import Canvas from './Canvas'
 import { preset, bayesGraph, type Circuit } from '../lib/circuit'
 import { Graph } from './Graph'
@@ -143,7 +143,14 @@ function Dialog({
     </dialog>
   )
 }
-export default function Studio({ initial }: { initial: Workspace }) {
+export default function Studio({ initial, demo = false }: { initial: Workspace; demo?: boolean }) {
+  return (
+    <DemoContext.Provider value={demo}>
+      <WorkspaceView initial={initial} demo={demo} />
+    </DemoContext.Provider>
+  )
+}
+function WorkspaceView({ initial, demo }: { initial: Workspace; demo: boolean }) {
   const [draft, setDraft] = useState<Circuit>([]),
     [template, setTemplate] = useState('bayes')
   const [steps, setSteps] = useState<Step[]>([])
@@ -578,7 +585,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
           <div className="identity">
             <span>LM</span>
             <div>
-              <b>Local workspace</b>
+              <b>{demo ? 'Demo workspace' : 'Local workspace'}</b>
               <small>Lean 4.37.0</small>
             </div>
           </div>
@@ -586,6 +593,11 @@ export default function Studio({ initial }: { initial: Workspace }) {
       </aside>
       <div className="main">
         <header>
+          {demo && (
+            <form action="/logout" method="post">
+              <button type="submit">Sign out</button>
+            </form>
+          )}
           <button
             className="icon desktop"
             aria-label="Toggle sidebar"
@@ -631,10 +643,36 @@ export default function Studio({ initial }: { initial: Workspace }) {
               <h1>{titles[page]}</h1>
             )}
             {page === 0 ? (
-              <button className="black" onClick={() => create()}>
-                <Plus />
-                New project
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    const id = 'bayes-demo'
+                    const existing = projects.find((q) => q.id === id && q.model === 7)
+                    if (existing) go(1, existing)
+                    else
+                      add({
+                        id: projects.some((q) => q.id === id) ? crypto.randomUUID() : id,
+                        name: 'Bayes · worked example',
+                        model: 7,
+                        circuit: bayesGraph(),
+                        args: [],
+                        tasks: [],
+                        changed: Date.now(),
+                        notes:
+                          'Follow the three inputs to the Bayes update. Inspect the proof to check the posterior of 4/7.',
+                        checked: false,
+                      })
+                  }}
+                >
+                  <Play />
+                  Try Bayes
+                </button>
+                <button className="black" onClick={() => create()}>
+                  <Plus />
+                  New project
+                </button>
+              </div>
             ) : (
               [1, 2, 4, 6].includes(page) && !(page === 1 && m === 7) && picker
             )}
@@ -1105,11 +1143,12 @@ export default function Studio({ initial }: { initial: Workspace }) {
           )}
           {page === 7 && (
             <section>
-              <h2>Local workspace</h2>
-              <Brain />
+              <h2>{demo ? 'Demo workspace' : 'Local workspace'}</h2>
+              {!demo && <Brain />}
               <p>
-                Projects, notes and check results are saved in LeanMath/local/workspace. This
-                installation is designed for a single user on this computer.
+                {demo
+                  ? 'This demo has an isolated workspace and worker. Sign out when finished.'
+                  : 'Projects and checks stay in LeanMath/local/workspace. This installation is for one trusted user.'}
               </p>
               <div className="line">
                 <span>Lean toolchain</span>

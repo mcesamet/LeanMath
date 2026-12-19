@@ -1,0 +1,149 @@
+dialog.devview {
+  width: min(94vw, 1500px);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  color: #222;
+  font-size: 13px;
+}
+.devtop,
+.devtoolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #ddd;
+  flex-wrap: wrap;
+}
+.devtop strong {
+  font-size: 17px;
+  margin-right: auto;
+}
+.devview select,
+.devview input {
+  margin: 0;
+  max-width: 100%;
+  width: auto;
+  height: 34px;
+  font-size: 12px;
+}
+.devview button {
+  padding: 0 10px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.devgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr);
+  height: min(76dvh, 900px);
+}
+.devcode {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.devtoolbar input {
+  flex: 1;
+  min-width: 80px;
+}
+.devinfo {
+  padding: 9px 18px;
+  font-size: 11px;
+  background: #f4f4f4;
+  overflow-wrap: anywhere;
+}
+.devlines {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 0;
+  background: #1c1c1d;
+  color: #eee;
+  font: 12px/1.8 var(--mono);
+}
+.devlines > div {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+.devlines > div:hover {
+  background: #303030;
+}
+.devlines span {
+  color: #999;
+  width: 54px;
+  text-align: right;
+  padding-right: 16px;
+  user-select: none;
+}
+.devlines code {
+  font: inherit;
+  white-space: pre;
+  padding-right: 22px;
+}
+.devproc {
+  overflow: auto;
+  border-left: 1px solid #ddd;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.devproc .row strong {
+  font-size: 11px;
+  border: 1px solid #ddd;
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+.devproc p,
+.devproc small,
+.devproc li div,
+.devproc li span {
+  font-size: 12px;
+  color: #626262;
+}
+.devproc ol {
+  padding-left: 18px;
+  margin: 20px 0;
+}
+.devproc li {
+  padding: 7px 0;
+  border-bottom: 1px solid #eee;
+}
+.devproc li span {
+  float: right;
+}
+.devproc li div {
+  margin-top: 5px;
+}
+.devview .devproc pre {
+  white-space: pre-wrap;
+  font: 11px/1.6 var(--mono);
+  padding: 12px;
+  border-radius: 8px;
+  background: #f6f6f6;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 820px) {
+  .devgrid {
+    display: block;
+    height: auto;
+  }
+  .devcode {
+    height: 48dvh;
+  }
+  .devtop,
+  .devtoolbar {
+    padding: 8px;
+  }
+  .devview select {
+    max-width: 55%;
+  }
+  .devtoolbar input {
+    width: 90px;
+  }
+  .devproc {
+    border: 0;
+  }
+}

@@ -6,6 +6,12 @@ Build probability algorithms, compare evaluation strategies and check the corres
 
 ![Projects dashboard with numerical and formally verified examples](docs/dashboard.png)
 
+## Quickstart
+
+Run the Docker commands below, then open [Studio](http://127.0.0.1:3210) and click **Try Bayes**. Choose **Developer → Run Lean** to watch the proof, then **Verifier** to inspect five checked obligations and the exact posterior 4/7. No API key is required. Reopening the example preserves edits.
+
+[Watch the short demo](docs/leanmath-demo.mp4) · [Developer console](docs/developer.md) · [Linux, macOS and Windows](docs/setup.md) · [Authenticated demo and release roadmap](docs/release.md) · [MIT license](LICENSE)
+
 ## Start with Docker
 
 Use Docker Compose v2 on a Linux x86-64 engine, or Docker Desktop in Linux container mode. The proof image pins the x86-64 Lean release. The first build downloads the toolchain, the Mathlib dependencies and precompiled modules. Allow several gigabytes of free space. The tested setup used 8 GB of Docker memory.

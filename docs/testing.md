@@ -75,3 +75,7 @@ Back up `local/workspace` with both services stopped. Restore that directory to 
 ## Verifier and assistant
 
 The Studio test suite exercises per-node axiom completeness, mapping Lean diagnostics to graph nodes, stale and cancelled evidence, invalid AI proposals, and origin, expiry and usage checks. A mock replaces the provider transport during API tests. The browser suite exercises verification, source inspection, the graph and trace views, node navigation and local loading and removal of a dummy key. CI needs no provider credentials and sends no paid requests.
+
+## Release checks
+
+Run `node scripts/release-check.mjs` with full Git history and `node --test demo/gateway.test.mjs` from the repository root. The latter sends concurrent simulated proof requests and checks the quota, session expiry and origin checks. With both production images built, Playwright installed under qa and port 3229 free, run `node qa/demo.mjs`. It creates temporary accounts under local/qa, checks cross-user denial, performs 24 concurrent reads, restarts a test worker mid-proof and requires a verified recovery. It uses the separate Compose project leanmath-test-demo and closes its containers in a finally block. Do not run two copies concurrently.
