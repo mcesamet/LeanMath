@@ -117,6 +117,97 @@ try {
   await page
     .getByRole("button", { name: "Reopen Check a boundary condition" })
     .waitFor();
+  await page.setViewportSize({ width: 1420, height: 910 });
+  await btn("Build graph");
+  const creator = page.locator(".creator");
+  const result = creator.locator(".exactRead");
+  await result.waitFor();
+  assert.equal(await result.innerText(), "4/7");
+  await btn("Verify in Lean");
+  await creator
+    .locator(".proofLabel")
+    .filter({ hasText: "Lean verified" })
+    .waitFor({ timeout: 145000 });
+  await shot("creator");
+  await page.locator('[data-id="prior"] .blockTitle').click();
+  await creator.locator("input[type=number]").fill("0.5");
+  assert.equal(await result.innerText(), "4/5");
+  assert.equal(await creator.locator(".proofLabel").innerText(), "Preview");
+  await btn("Undo");
+  assert.equal(
+    await creator.locator("input[type=number]").inputValue(),
+    "0.25",
+  );
+  assert.equal(await result.innerText(), "4/7");
+  await creator.locator(".mathBlock.result").click();
+  await creator.locator(".cpanel select").selectOption("");
+  assert.equal(await creator.locator(".proofLabel").innerText(), "Incomplete");
+  assert.ok(
+    await page.getByRole("button", { name: "Verify in Lean" }).isDisabled(),
+  );
+  await creator
+    .locator(".mathBlock.posterior .react-flow__handle-right")
+    .dragTo(creator.locator(".mathBlock.result .react-flow__handle-left"), {
+      steps: 18,
+    });
+  await result.waitFor();
+  assert.equal(await result.innerText(), "4/7");
+  await btn("Add node");
+  await btn("Complement");
+  assert.equal(await creator.locator(".mathBlock").count(), 6);
+  await btn("Optimize");
+  await btn("Merge & trim graph");
+  assert.equal(await creator.locator(".mathBlock").count(), 5);
+  await btn("Save");
+  await page.getByRole("button", { name: "Saved", exact: true }).waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await creator
+    .locator(".proofLabel")
+    .filter({ hasText: "Lean verified" })
+    .waitFor();
+  await btn("Trace");
+  assert.equal(await creator.locator(".traceNode").count(), 5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await btn("Bound the posterior probability");
+  await btn("Resolve Bound the posterior probability");
+  await btn("Open graph");
+  await result.waitFor();
+  await page.setViewportSize({ width: 1440, height: 920 });
+  await btn("New graph");
+  await page
+    .getByPlaceholder("Name your research project")
+    .fill("Custom complement");
+  await page.getByLabel("Graph template").selectOption("blank");
+  await btn("Create project");
+  await creator
+    .locator(".proofLabel")
+    .filter({ hasText: "Incomplete" })
+    .waitFor();
+  await btn("Add node");
+  await btn("Probability");
+  await creator.locator("input[type=number]").fill("0.2");
+  await btn("Add node");
+  await btn("Complement");
+  await creator
+    .locator(".cpanel select")
+    .selectOption({ label: "#2 Probability 1 · 1/5" });
+  await creator.locator(".mathBlock.result").click();
+  await creator
+    .locator(".cpanel select")
+    .selectOption({ label: "#3 Complement 1 · 4/5" });
+  assert.equal(await result.innerText(), "4/5");
+  await btn("Verify in Lean");
+  await creator
+    .locator(".proofLabel")
+    .filter({ hasText: "Lean verified" })
+    .waitFor({ timeout: 145000 });
+  console.log(
+    "PASS Bayesian graph, rewiring, undo, optimization, persistence, mobile, task link and blank graph certification",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS cancellation, retry, mobile layout, persistence, task tracking",

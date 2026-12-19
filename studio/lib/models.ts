@@ -1,4 +1,5 @@
 import { type Step, evaluate, validSteps, pipelineFloat } from './algorithm.ts'
+import { analyze, bayesGraph, type Circuit } from './circuit.ts'
 export const models = [
   {
     name: 'Bivariate normal',
@@ -63,6 +64,15 @@ export const models = [
     note: 'Build a sequence of probability operations. Each input is an exact decimal probability. Repeated trials use fresh independent draws.',
     source: 'Probability',
   },
+  {
+    name: 'Probability graph',
+    type: 'Visual',
+    params: [],
+    init: [],
+    tex: '0 \\le P(E) \\le 1',
+    note: 'Connect exact probability inputs, event operations and Bayesian updates to one result. Edit each wire to define the calculation.',
+    source: 'Probability',
+  },
 ]
 export type Project = {
   id: string
@@ -70,13 +80,22 @@ export type Project = {
   model: number
   args: number[]
   notes: string
-  tasks: { text: string; done: boolean }[]
+  tasks: { text: string; done: boolean; solution?: string }[]
+  circuit?: Circuit
   changed: number
   checked: boolean
   steps?: Step[]
 }
 export type Workspace = { projects: Project[]; pin: string; rev: string }
-export function compute(m: number, params: number[], steps: Step[] = []) {
+export function compute(m: number, params: number[], steps: Step[] = [], circuit?: Circuit) {
+  if (m === 7) {
+    if (params.length) return null
+    try {
+      return analyze(circuit ?? bayesGraph()).result?.num ?? null
+    } catch {
+      return null
+    }
+  }
   if (m === 6) {
     try {
       return params.length === 1 ? evaluate(params[0], steps).value : null
@@ -133,8 +152,8 @@ export function compute(m: number, params: number[], steps: Step[] = []) {
   return Number.isFinite(v) ? v : null
 }
 export const format = (v: number) => Number(v.toPrecision(10)).toString()
-export function checks(m: number, p: number[], steps: Step[] = []) {
-  const value = compute(m, p, steps),
+export function checks(m: number, p: number[], steps: Step[] = [], circuit?: Circuit) {
+  const value = compute(m, p, steps, circuit),
     density = m === 0 || m === 4
   const [a, b, c] = p
   let extra = false
@@ -142,6 +161,9 @@ export function checks(m: number, p: number[], steps: Step[] = []) {
     Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y))
   if (value !== null) {
     switch (m) {
+      case 7:
+        extra = close(value, analyze(circuit ?? bayesGraph()).result!.ref)
+        break
       case 6:
         extra = validSteps(steps) && close(value, pipelineFloat(a, steps))
         break
@@ -182,6 +204,7 @@ export function checks(m: number, p: number[], steps: Step[] = []) {
         'Symmetry around the mean',
         'First-success and survival identity',
         'Reference and exact event calculations agree',
+        'Reference and exact graph calculations agree',
       ][m],
       pass: extra,
     },

@@ -80,6 +80,8 @@ export function GET(req: Request) {
   try {
     return reply({ worker, ...inspect(p, all, worker), queued: all.filter(pending).length })
   } catch {
+    if (p.model === 7)
+      return reply({ worker, history: [], key: '', queued: all.filter(pending).length })
     return reply({ error: 'Project cannot be compiled. Check the saved inputs.' }, 400)
   }
 }

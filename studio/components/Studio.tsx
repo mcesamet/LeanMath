@@ -40,9 +40,18 @@ import {
 import katex from 'katex'
 import { Project, Workspace, models, compute, checks, format } from '../lib/models'
 import { Engine, Steps, Trace } from './Engine'
-import { starter, type Step, rewrites } from '../lib/algorithm'
+import { compile, starter, type Step, rewrites } from '../lib/algorithm'
+import Canvas from './Canvas'
+import { preset, bayesGraph, type Circuit } from '../lib/circuit'
 import { Graph } from './Graph'
 
+function signature(v: Project) {
+  try {
+    return compile(v)
+  } catch {
+    return ''
+  }
+}
 const titles = [
   'Projects',
   'Algorithm creator',
@@ -134,6 +143,8 @@ function Dialog({
   )
 }
 export default function Studio({ initial }: { initial: Workspace }) {
+  const [draft, setDraft] = useState<Circuit>([]),
+    [template, setTemplate] = useState('bayes')
   const [steps, setSteps] = useState<Step[]>([])
   const [db, setDb] = useState(initial),
     [page, setPage] = useState(0),
@@ -156,6 +167,8 @@ export default function Studio({ initial }: { initial: Workspace }) {
   const projects = db.projects,
     p = projects.find((v) => v.id === id) || projects[0],
     pin = projects.find((v) => v.id === db.pin)
+  const origin = projects.find((v) => v.tasks.some((t) => t.solution === p?.id))
+  const problem = origin?.tasks.find((t) => t.solution === p?.id)
   const queue = projects
     .flatMap((v) => v.tasks.map((t, i) => ({ ...t, i, v })))
     .filter((t) => !t.done)
@@ -184,7 +197,8 @@ export default function Studio({ initial }: { initial: Workspace }) {
   const shown = projects
     .filter((v) => filter === 'All' || status(v, proven(v)) === filter)
     .sort((a, b) => (old ? a.changed - b.changed : b.changed - a.changed))
-  const stepChange = JSON.stringify(steps) !== JSON.stringify(p?.steps ?? [])
+  const graphDirty = p?.model === 7 && JSON.stringify(draft) !== JSON.stringify(p.circuit)
+  const stepChange = graphDirty || JSON.stringify(steps) !== JSON.stringify(p?.steps ?? [])
   const go = (i: number, v = p, force = false) => {
     if (
       !force &&
@@ -197,12 +211,18 @@ export default function Studio({ initial }: { initial: Workspace }) {
     setModal('')
     setQuery('')
     setPage(i)
+    if (i === 1 && v?.model === 7) setCompact(true)
+    else if (page === 1 && p?.model === 7) setCompact(false)
+    const route = i === 1 && v?.model === 7 ? '?graph=' + v.id : window.location.pathname
+    if (window.location.search || route.startsWith('?'))
+      window.history.replaceState(null, '', route)
     setMobile(false)
     setTask('')
     setError('')
     setMessage('')
     if (v) {
       setId(v.id)
+      setDraft(v.circuit ?? [])
       setInputs(v.args.map(String))
       setSteps(v.steps ?? [])
       setNotes(v.notes)
@@ -210,10 +230,9 @@ export default function Studio({ initial }: { initial: Workspace }) {
     window.scrollTo(0, 0)
   }
   useEffect(() => {
-    go(
-      0,
-      projects.find((v) => v.id === db.pin),
-    )
+    const graphId = new URLSearchParams(location.search).get('graph')
+    const requested = projects.find((v) => v.id === graphId && v.model === 7)
+    go(requested ? 1 : 0, requested ?? projects.find((v) => v.id === db.pin))
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -234,13 +253,20 @@ export default function Studio({ initial }: { initial: Workspace }) {
     }
     window.addEventListener('beforeunload', prompt)
     return () => window.removeEventListener('beforeunload', prompt)
-  }, [page, notes, inputs, p, steps])
+  }, [page, notes, inputs, p, steps, graphDirty])
   const popup = (s: string) => {
     setQuery('')
     setError('')
     setModal(s)
   }
-  const create = (m = 1) => {
+  const create = (m = 7) => {
+    if (
+      page === 1 &&
+      dirty &&
+      !window.confirm('Discard unsaved edits when the new project is created?')
+    )
+      return
+    setTemplate('bayes')
     setBlue(m)
     setName('')
     popup('New project')
@@ -266,6 +292,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
       const { rev } = await res.json()
       setDb({ ...next, rev })
       after()
+      return rev as string
     } catch {
       setError('Cannot reach the local workspace. Check your connection and retry.')
     } finally {
@@ -274,13 +301,55 @@ export default function Studio({ initial }: { initial: Workspace }) {
   }
   function update(v: Project, patch: Partial<Project>, after = () => {}) {
     const changed = { ...v, ...patch, changed: Date.now() }
-    return commit({ ...db, projects: projects.map((x) => (x.id === v.id ? changed : x)) }, after)
+    // Reopen linked work if its inputs or proof obligation change.
+    const mathChanged = patch.circuit && signature(v) !== signature(changed)
+    if (v.model === 3 && patch.args && v.args.join() !== patch.args.join()) {
+      changed.tasks = changed.tasks.map((t) => (t.solution ? { text: t.text, done: false } : t))
+    }
+    return commit(
+      {
+        ...db,
+        projects: projects.map((x) =>
+          x.id === v.id
+            ? changed
+            : mathChanged
+              ? {
+                  ...x,
+                  tasks: x.tasks.map((t) => (t.solution === v.id ? { ...t, done: false } : t)),
+                }
+              : x,
+        ),
+      },
+      after,
+    )
   }
   function add(v: Project) {
     commit({ ...db, projects: [v, ...projects], pin: v.id }, () => {
-      go(1, v)
+      go(1, v, true)
       setFilter('All')
     })
+  }
+  function solve(v: Project, i: number) {
+    const id = crypto.randomUUID()
+    const linked = { ...v, tasks: v.tasks.map((t, j) => (j === i ? { ...t, solution: id } : t)) }
+    const project: Project = {
+      id,
+      name: 'Bayesian posterior bounds',
+      model: 7,
+      args: [],
+      circuit: bayesGraph(...v.args),
+      checked: false,
+      changed: Date.now(),
+      tasks: [],
+      notes:
+        'Bound the posterior probability for ' +
+        v.name +
+        '. The graph uses the prior and likelihoods at the time of creation.',
+    }
+    commit(
+      { ...db, projects: [project, ...projects.map((p) => (p.id === v.id ? linked : p))], pin: id },
+      () => go(1, project),
+    )
   }
   const toggle = (v: Project, i: number) =>
     update(v, { tasks: v.tasks.map((t, j) => (i === j ? { ...t, done: !t.done } : t)) })
@@ -301,7 +370,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
   }
   const preview = (v: Project) => (
     <span className="thumb">
-      <Graph model={v.model} args={v.args} steps={v.steps} mini />
+      <Graph model={v.model} args={v.args} steps={v.steps} circuit={v.circuit} mini />
     </span>
   )
   const menu = (v: Project) => (
@@ -319,7 +388,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
   const m = p?.model ?? 0,
     model = models[m],
     args = inputs.map((x) => (x.trim() ? Number(x) : NaN)),
-    out = compute(m, args, steps)
+    out = compute(m, args, steps, draft)
   const dirty = p && (stepChange || notes !== p.notes || inputs.join() !== p.args.join())
   function saveEditor(i: number) {
     if (out === null) return
@@ -387,6 +456,26 @@ export default function Studio({ initial }: { initial: Workspace }) {
             {t.done ? <CheckCircle2 /> : <Circle />}
             <span className={t.done ? 'strike' : ''}>{t.text}</span>
           </button>
+          {projects.some((q) => q.id === t.solution) ? (
+            <button
+              className="plain"
+              onClick={() =>
+                go(
+                  1,
+                  projects.find((q) => q.id === t.solution),
+                )
+              }
+            >
+              Open graph <ArrowUpRight />
+            </button>
+          ) : (
+            v.model === 3 &&
+            t.text === 'Bound the posterior probability' && (
+              <button className="plain" disabled={busy} onClick={() => solve(v, i)}>
+                Build graph <Blocks />
+              </button>
+            )
+          )}
         </div>
       ))}
     </>
@@ -457,6 +546,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
           {[0, 1, 2, 3].map(nav)}
           <div className="cap">Resources</div>
           {[4, 5].map(nav)}
+          {compact && <div className="compactTasks">{nav(6)}</div>}
           <div className="queue">
             <button className="cap" aria-label="Left to solve" onClick={() => go(6)}>
               Left to solve <span className="count">{queue.length}</span>
@@ -510,16 +600,30 @@ export default function Studio({ initial }: { initial: Workspace }) {
             <CircleHelp />
           </button>
         </header>
-        <main>
+        <main className={page === 1 && m === 7 ? 'canvasPage' : ''}>
           <div className="row heading">
-            <h1>{titles[page]}</h1>
+            {page === 1 && m === 7 ? (
+              <>
+                <h1>Probability graph</h1>
+                {picker}
+                {origin && problem && (
+                  <button className="plain taskOrigin" onClick={() => go(6, origin)}>
+                    {problem.done ? <CheckCircle2 /> : <CircleDashed />}
+                    {problem.text}
+                    <ArrowUpRight />
+                  </button>
+                )}
+              </>
+            ) : (
+              <h1>{titles[page]}</h1>
+            )}
             {page === 0 ? (
               <button className="black" onClick={() => create()}>
                 <Plus />
                 New project
               </button>
             ) : (
-              [1, 2, 4, 6].includes(page) && picker
+              [1, 2, 4, 6].includes(page) && !(page === 1 && m === 7) && picker
             )}
           </div>
           {error && !modal && <div role="alert">{error}</div>}
@@ -540,7 +644,12 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     </button>
                   </div>
                   <div className="art">
-                    <Graph model={pin.model} args={pin.args} steps={pin.steps} />
+                    <Graph
+                      model={pin.model}
+                      args={pin.args}
+                      steps={pin.steps}
+                      circuit={pin.circuit}
+                    />
                   </div>
                 </section>
               )}
@@ -630,11 +739,29 @@ export default function Studio({ initial }: { initial: Workspace }) {
           )}
 
           {[1, 2, 4, 6].includes(page) && !p && empty}
-          {page === 1 && p && (
+          {page === 1 && p && m === 7 && draft.length > 0 && (
+            <Canvas
+              key={p.id}
+              graph={draft}
+              project={p}
+              setGraph={setDraft}
+              dirty={graphDirty}
+              rev={db.rev}
+              busy={busy}
+              save={() => update(p, { circuit: draft, checked: false })}
+              open={(i) => go(i, { ...p, circuit: draft }, true)}
+              create={() => create(7)}
+            />
+          )}
+          {page === 1 && p && m !== 7 && (
             <div className="columns">
               <section>
                 <div className="row">
                   <h2>{model.name}</h2>
+                  <button onClick={() => create(7)}>
+                    <Blocks />
+                    New graph
+                  </button>
                   <button className="plain" onClick={() => go(3)}>
                     Blueprints <ArrowRight />
                   </button>
@@ -765,7 +892,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                       className="black"
                       disabled={busy}
                       onClick={() => {
-                        const ok = checks(m, p.args, p.steps).every((t) => t.pass)
+                        const ok = checks(m, p.args, p.steps, p.circuit).every((t) => t.pass)
                         update(p, { checked: ok }, () =>
                           setMessage(
                             ok
@@ -786,7 +913,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     These tests evaluate the saved inputs using floating-point arithmetic. Passing
                     them does not establish a formal proof.
                   </p>
-                  {checks(m, p.args, p.steps).map((t) => (
+                  {checks(m, p.args, p.steps, p.circuit).map((t) => (
                     <div key={t.name} className="line">
                       <span>{t.name}</span>
                       <b>
@@ -852,6 +979,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                                   'normalCorrect',
                                   'geomCorrect',
                                   'Event.sound',
+                                  'Event.sound',
                                 ][i]
                               }
                             </span>
@@ -905,7 +1033,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                   onClick={() => {
                     const start = performance.now(),
                       ok = projects.filter((q) =>
-                        checks(q.model, q.args, q.steps).every((t) => t.pass),
+                        checks(q.model, q.args, q.steps, q.circuit).every((t) => t.pass),
                       ).length
                     setMessage(
                       ok +
@@ -971,7 +1099,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
               </div>
               <div className="line">
                 <span>Studio</span>
-                <b>0.2.0</b>
+                <b>0.3.0</b>
               </div>
               <div className="actions">
                 <button
@@ -998,6 +1126,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
                     model: blue,
                     args: models[blue].init,
                     ...(blue === 6 ? { steps: starter } : {}),
+                    ...(blue === 7 ? { circuit: preset(template) } : {}),
                     id: crypto.randomUUID(),
                     changed: Date.now(),
                     checked: false,
@@ -1026,7 +1155,19 @@ export default function Studio({ initial }: { initial: Workspace }) {
                   ))}
                 </select>
               </label>
-              <Formula i={blue} />
+              {blue === 7 ? (
+                <label>
+                  Graph template
+                  <select value={template} onChange={(e) => setTemplate(e.target.value)}>
+                    <option value="blank">Blank canvas</option>
+                    <option value="bayes">Bayesian inference</option>
+                    <option value="mixture">Weighted mixture</option>
+                    <option value="reliability">Reliability trials</option>
+                  </select>
+                </label>
+              ) : (
+                <Formula i={blue} />
+              )}
               <p>{models[blue].note}</p>
               <div className="actions">
                 <button type="button" onClick={() => setModal('')}>
@@ -1156,7 +1297,14 @@ export default function Studio({ initial }: { initial: Workspace }) {
                 disabled={busy}
                 className="black"
                 onClick={() => {
-                  const other = projects.filter((v) => v.id !== p.id),
+                  const other = projects
+                      .filter((v) => v.id !== p.id)
+                      .map((q) => ({
+                        ...q,
+                        tasks: q.tasks.map((t) =>
+                          t.solution === p.id ? { text: t.text, done: false } : t,
+                        ),
+                      })),
                     pin = db.pin === p.id ? other[0]?.id || '' : db.pin
                   commit({ ...db, projects: other, pin }, () => {
                     setId(pin)
@@ -1170,6 +1318,13 @@ export default function Studio({ initial }: { initial: Workspace }) {
           )}
           {modal === 'Workspace guide' && (
             <>
+              <h3>Build a graph</h3>
+              <p>
+                Create a Probability graph from New project. Press A for the node library or
+                right-click to place a node. Connect pins by dragging or choose inputs in the
+                inspector. F fits the graph, Ctrl + S saves and Ctrl + Z undoes. Select Verify in
+                Lean to check the saved result.
+              </p>
               <h3>Start with a blueprint</h3>
               <p>
                 Choose a probability model, adjust its inputs, then save and run numerical checks.

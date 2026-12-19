@@ -1,3 +1,4 @@
+import { arrange, bayesGraph, type Circuit } from '../lib/circuit'
 import { memo } from 'react'
 import { compute } from '../lib/models'
 const r = (x: number) => Number(x.toFixed(2))
@@ -96,12 +97,74 @@ export const Graph = memo(function Graph({
   args,
   mini = false,
   steps,
+  circuit,
 }: {
   model: number
   args: number[]
   mini?: boolean
+  circuit?: Circuit
   steps?: import('../lib/algorithm').Step[]
 }) {
+  if (model === 7) {
+    const nodes = arrange(circuit ?? bayesGraph())
+    const x = Math.max(...nodes.map((n) => n.x)),
+      y = Math.min(...nodes.map((n) => n.y)),
+      h = Math.max(...nodes.map((n) => n.y)) - y
+    return (
+      <svg
+        role="img"
+        aria-label="Probability graph preview"
+        viewBox={[-90, y - 95, x + 180, h + 190].join(' ')}
+      >
+        {nodes.flatMap((n) =>
+          n.inputs.map((id, i) => {
+            const s = nodes.find((b) => b.id === id)
+            return s ? (
+              <path
+                key={n.id + ':' + i}
+                d={
+                  'M' +
+                  s.x +
+                  ' ' +
+                  s.y +
+                  ' C' +
+                  (s.x + 180) +
+                  ' ' +
+                  s.y +
+                  ' ' +
+                  (n.x - 180) +
+                  ' ' +
+                  n.y +
+                  ' ' +
+                  n.x +
+                  ' ' +
+                  n.y
+                }
+                fill="none"
+                stroke="#888"
+                strokeWidth={mini ? 13 : 4}
+              />
+            ) : null
+          }),
+        )}
+        {nodes.map((n) => (
+          <g key={n.id}>
+            <rect
+              x={n.x - 65}
+              y={n.y - 40}
+              width="130"
+              height="80"
+              rx="14"
+              fill={n.op === 'result' ? '#222' : 'white'}
+              stroke="#333"
+              strokeWidth={mini ? 12 : 4}
+            />
+            <circle cx={n.x} cy={n.y} r="14" fill={n.op === 'result' ? 'white' : '#333'} />
+          </g>
+        ))}
+      </svg>
+    )
+  }
   if (model === 6) {
     const ops = steps ?? [
       { op: 'anyOf' as const, value: 3, weight: 0.5 },

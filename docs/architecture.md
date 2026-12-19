@@ -24,6 +24,8 @@ Studio and the worker share the compiler implementation. The engine image contai
 | Path | Role |
 | --- | --- |
 | `studio/components/Studio.tsx` | Project navigation, editing, task tracking and revision-aware status filters |
+| `studio/components/Canvas.tsx` | Controlled graph editor, inspector, trace, optimization plan and direct proof submission |
+| `studio/lib/circuit.ts` | Graph validation, exact evaluation, canonical dependency order and lowering into Lean event definitions |
 | `studio/components/Engine.tsx` | Step editor, exact trace, numerical comparison, certificate controls and history |
 | `studio/lib/models.ts` | Model catalog, numerical implementations and diagnostic checks |
 | `studio/lib/algorithm.ts` | Validated operations, rational evaluator, algebraic rewrites and Lean source generator |

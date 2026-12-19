@@ -160,6 +160,27 @@ def every (x : Event) (n : ℕ) : Event :=
 
 def anyOf (x : Event) (n : ℕ) : Event := (x.flip.every n).flip
 
+/-- A and its complement partition the evidence. Conditioning requires
+positive evidence, even when one of the two branches has zero mass. -/
+def posterior (p a b : Event)
+    (hd : 0 < p.fast*a.fast + (1-p.fast)*b.fast) : Event where
+  spec := p.spec*a.spec / (p.spec*a.spec + (1-p.spec)*b.spec)
+  fast := p.fast*a.fast / (b.fast + p.fast*(a.fast-b.fast))
+  same := by
+    rw [p.same, a.same, b.same]
+    rw [show b.fast + p.fast*(a.fast-b.fast) =
+      p.fast*a.fast + (1-p.fast)*b.fast by ring]
+  lo := by
+    rw [show b.fast + p.fast*(a.fast-b.fast) =
+      p.fast*a.fast + (1-p.fast)*b.fast by ring]
+    exact div_nonneg (mul_nonneg p.lo a.lo) hd.le
+  hi := by
+    rw [show b.fast + p.fast*(a.fast-b.fast) =
+      p.fast*a.fast + (1-p.fast)*b.fast by ring]
+    apply (div_le_iff₀ hd).mpr
+    rw [one_mul]
+    exact le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr p.hi) b.lo)
+
 theorem sound (x : Event) : x.spec = x.fast ∧ 0 ≤ x.fast ∧ x.fast ≤ 1 :=
   ⟨x.same, x.lo, x.hi⟩
 

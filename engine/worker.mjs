@@ -19,7 +19,9 @@ function put(f, value) {
 }
 const digest = (s) => createHash("sha256").update(s).digest("hex");
 const library = digest(readFileSync("LeanMath/Engine.lean"));
-const compiler = digest(readFileSync("algorithm.ts"));
+const compiler = digest(
+  Buffer.concat([readFileSync("algorithm.ts"), readFileSync("circuit.ts")]),
+);
 const manifest = digest(readFileSync("lake-manifest.json"));
 const runtime = {
   version,

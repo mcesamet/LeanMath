@@ -30,6 +30,7 @@ import {
 } from '../lib/algorithm'
 import { format, models, type Project } from '../lib/models'
 import type { Snapshot, EngineRecord } from '../lib/records'
+import { analyze, catalog } from '../lib/circuit'
 import './engine.css'
 
 export function Steps({ steps, onChange }: { steps: Step[]; onChange: (v: Step[]) => void }) {
@@ -266,7 +267,7 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
             <h2>{full ? p.name : 'Formal verification'}</h2>
             <p>
               {goal}.{' '}
-              {p.model === 6
+              {p.model >= 6
                 ? 'The kernel also checks the exact fraction.'
                 : 'The theorem applies to the saved parameters interpreted as exact decimals.'}
             </p>
@@ -334,7 +335,19 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
                   <code>{v}</code>
                 </div>
               ))}
-              {p.model === 6 ? (
+              {p.model === 7 && p.circuit ? (
+                (() => {
+                  const plan = analyze(p.circuit)
+                  return plan.order
+                    .filter((n) => plan.live.has(n.id))
+                    .map((n) => (
+                      <div className="line" key={n.id}>
+                        <span>{n.label || catalog[n.op].title}</span>
+                        <code>{plan.values.get(n.id)?.exact}</code>
+                      </div>
+                    ))
+                })()
+              ) : p.model === 6 ? (
                 <Trace seed={p.args[0]} steps={p.steps ?? []} />
               ) : (
                 <p>{models[p.model].note}</p>

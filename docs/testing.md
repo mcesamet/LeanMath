@@ -38,7 +38,7 @@ From the repository root with the services running, use a POSIX shell or Command
 docker compose exec -T engine node --experimental-strip-types --input-type=module < engine/smoke.mjs
 ```
 
-This checks all seven models, an extra event example, and a negative control. The negative control changes a true 1/2 result to 1/3. The test expects a Lean proof failure.
+This checks all eight models, including three graph templates, an extra event example and a negative control. The negative control changes a true 1/2 result to 1/3. The test expects a Lean proof failure.
 
 ## Browser regression suite
 
@@ -56,7 +56,7 @@ cd ..
 docker compose -p leanmath-test down
 ```
 
-Set `CHROME_CHANNEL=chrome` to use installed Chrome. By default, the suite writes screenshots and an exported certificate to `local/qa/results` when run from qa. The dashboard filter, stale evidence, cancellation, retry, mobile viewport, persisted history and problem queue are checked. The suite connects to 127.0.0.1 on port 3211 only.
+Set `CHROME_CHANNEL=chrome` to use installed Chrome. By default, the suite writes screenshots and an exported certificate to `local/qa/results` when run from qa. The suite verifies the Bayesian task and a new graph assembled from a blank canvas. It checks drag connections, undo, stale previews, optimization, persistence and the task link. The dashboard filter, stale evidence, cancellation, retry, mobile viewport, persisted history and problem queue are checked. The suite connects to 127.0.0.1 on port 3211 only.
 
 ## Troubleshooting
 

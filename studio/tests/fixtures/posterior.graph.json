@@ -1,0 +1,53 @@
+[
+  {
+    "id": "prior",
+    "op": "atom",
+    "inputs": [],
+    "x": 0,
+    "y": 0,
+    "label": "Prior · P(A)",
+    "value": 0.25
+  },
+  {
+    "id": "positive",
+    "op": "atom",
+    "inputs": [],
+    "x": 0,
+    "y": 155,
+    "label": "Likelihood · P(B | A)",
+    "value": 0.8
+  },
+  {
+    "id": "negative",
+    "op": "atom",
+    "inputs": [],
+    "x": 0,
+    "y": 310,
+    "label": "Likelihood · P(B | ¬A)",
+    "value": 0.2
+  },
+  {
+    "id": "update",
+    "op": "posterior",
+    "inputs": [
+      "prior",
+      "positive",
+      "negative"
+    ],
+    "x": 300,
+    "y": 120,
+    "label": "",
+    "value": 0
+  },
+  {
+    "id": "result",
+    "op": "result",
+    "inputs": [
+      "update"
+    ],
+    "x": 600,
+    "y": 143,
+    "label": "Posterior",
+    "value": 0
+  }
+]

@@ -1,0 +1,512 @@
+.canvasPage {
+  padding: 0;
+  max-width: none;
+}
+.canvasPage .heading {
+  padding: 0 24px;
+  height: 66px;
+  margin: 0;
+  border-bottom: 1px solid #e3e3e3;
+}
+.canvasPage h1 {
+  font-size: 22px;
+  letter-spacing: -0.7px;
+}
+.creator {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 131px);
+  min-height: 590px;
+  color: #202020;
+}
+.creator button {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 7px;
+}
+.creator button svg,
+.creator .cbar svg,
+.blockTitle svg,
+.creator .proofLabel svg,
+.searchNode > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.creator .ctool,
+.creator .toolGroup,
+.zoomStrip,
+.creator .cbar,
+.creator .canvasMeta,
+.proofLabel,
+.searchNode,
+.blockTitle,
+.reading,
+.creator .ctabs,
+.creator .cNotice {
+  display: flex;
+  align-items: center;
+}
+.creator .ctool {
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #ddd;
+  overflow: auto;
+}
+.creator .toolGroup {
+  gap: 2px;
+}
+.creator .ctool .toolGroup {
+  border-left: 1px solid #ddd;
+  padding-left: 8px;
+}
+.creator .toolGroup button,
+.creator .zoomStrip button,
+.creator .ctabs button,
+.creator .proofCard button,
+.creator .nodeMenu button,
+.creator .traceNode {
+  box-shadow: none;
+  border: none;
+  background: none;
+  padding: 0 7px;
+}
+.creator .toolGroup button:hover,
+.creator .zoomStrip button:hover,
+.creator .ctabs button:hover,
+.creator .nodeMenu button:hover,
+.creator .traceNode:hover {
+  background: #ededed;
+}
+.creator .toolSpace {
+  flex: 1;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  flex: 1;
+  min-height: 0;
+}
+.stage {
+  position: relative;
+  background: #f7f7f7;
+  overflow: hidden;
+  isolation: isolate;
+}
+.stage .react-flow {
+  --xy-edge-stroke-selected: #151515;
+  --xy-attribution-background-color: transparent;
+}
+.stage .react-flow__attribution a {
+  color: #737373;
+  font-size: 10px;
+  padding: 4px;
+}
+.stage .react-flow__node-math {
+  width: 198px;
+  font-size: 13px;
+}
+.mathBlock {
+  background: #fff;
+  border-radius: 11px;
+  border: 1px solid #aaa;
+  box-shadow:
+    0 3px 8px #0001,
+    0 1px 2px #0001;
+  line-height: 1.3;
+}
+.mathBlock.chosen {
+  outline: 2px solid #1d1d1d;
+  outline-offset: 3px;
+  box-shadow: 0 5px 18px #0002;
+}
+.mathBlock.scratch {
+  border-style: dashed;
+  border-color: #999;
+}
+.mathBlock .blockTitle {
+  background: #eee;
+  gap: 8px;
+  padding: 0 13px;
+  height: 40px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid #ddd;
+}
+.mathBlock.result .blockTitle,
+.mathBlock.chosen .blockTitle {
+  background: #212121;
+  color: white;
+  border-color: #212121;
+}
+.mathBlock strong,
+.mathBlock b,
+.traceNode strong,
+.traceNode code {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+.mathBlock .port,
+.mathBlock .reading {
+  position: relative;
+  padding: 0 16px;
+}
+.mathBlock .port {
+  height: 32px;
+  line-height: 32px;
+  font-size: 12px;
+  color: #444;
+}
+.mathBlock .port:nth-child(2) {
+  margin-top: 5px;
+}
+.mathBlock .reading {
+  height: 42px;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #545454;
+  font-variant-numeric: tabular-nums;
+}
+.mathBlock .reading span {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mathBlock:not(.atom) .reading {
+  border-top: 1px solid #e9e9e9;
+  margin-top: 5px;
+}
+.mathBlock .reading b {
+  font:
+    600 15px ui-monospace,
+    Consolas,
+    monospace;
+  color: #191919;
+}
+.mathBlock.result .reading b {
+  font-size: 20px;
+}
+.mathBlock .react-flow__handle {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #222;
+  background: white;
+  cursor: crosshair;
+}
+.mathBlock .wired {
+  background: #303030;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #333;
+}
+.mathBlock .react-flow__handle:hover,
+.mathBlock .react-flow__handle.connectingto {
+  box-shadow: 0 0 0 5px #0002;
+}
+.creator .canvasMeta,
+.creator .zoomStrip,
+.nodeMenu,
+.creator .cNotice {
+  position: absolute;
+  z-index: 6;
+  background: #fff;
+  box-shadow: 0 2px 7px #0000000a;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  left: 18px;
+}
+.creator .canvasMeta {
+  top: 17px;
+  padding: 6px 10px;
+  gap: 6px;
+  font-size: 11px;
+  color: #595959;
+  pointer-events: none;
+}
+.creator .zoomStrip {
+  bottom: 17px;
+  padding: 2px;
+  font-size: 11px;
+}
+.zoomStrip span {
+  width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.creator .zoomStrip button:last-child {
+  border-left: 1px solid #ddd;
+  border-radius: 0 7px 7px 0;
+}
+.nodeMenu {
+  top: 12px;
+  width: min(268px, 90%);
+  max-height: 94%;
+  overflow: auto;
+  padding: 11px;
+  box-shadow: 0 12px 42px #0002;
+}
+.creator .nodeMenu > div > button {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 12px;
+}
+.creator .nodeMenu button svg:last-child {
+  margin-left: auto;
+  color: #777;
+}
+.creator .searchNode {
+  gap: 7px;
+  border-bottom: 1px solid #ddd;
+  padding: 0 4px 6px;
+}
+.creator .searchNode input {
+  border: none;
+  padding: 4px;
+  margin: 0;
+  height: 32px;
+  min-width: 0;
+}
+.creator .searchNode button {
+  width: 30px;
+  flex: none;
+}
+.creator .cNotice {
+  bottom: 60px;
+  max-width: 90%;
+  padding: 9px 12px;
+  gap: 10px;
+  font-size: 13px;
+}
+.creator .detailsPane {
+  overflow: auto;
+  background: #fff;
+  border-left: 1px solid #ddd;
+  font-size: 13px;
+}
+.proofCard,
+.cpanel {
+  padding: 20px;
+}
+.creator small {
+  display: block;
+  text-transform: uppercase;
+  color: #626262;
+  letter-spacing: 1.2px;
+  font-size: 10px;
+  font-weight: 650;
+}
+.nodeMenu small {
+  margin: 15px 7px 5px;
+}
+.creator .proofLabel {
+  font-size: 11px;
+  font-weight: 550;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #f2f2f2;
+}
+.exactRead {
+  font-weight: 530;
+  font-size: 36px;
+  letter-spacing: -1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 12px 0 6px;
+}
+.decRead {
+  font-size: 12px;
+  color: #505050;
+  font-variant-numeric: tabular-nums;
+}
+.scaleTrack {
+  height: 5px;
+  background: #e8e8e8;
+  margin: 12px 0;
+  border-radius: 5px;
+}
+.scaleTrack div {
+  background: #222;
+  height: 100%;
+  border-radius: 5px;
+}
+.creator .proofCard button {
+  padding: 0;
+  font-size: 12px;
+  min-height: 28px;
+}
+.creator .proofCard button:hover {
+  text-decoration: underline;
+}
+.creator .ctabs {
+  border-block: 1px solid #ddd;
+  justify-content: space-around;
+  padding: 0 8px;
+}
+.creator .ctabs button {
+  height: 44px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: #666;
+}
+.creator .ctabs button[aria-pressed='true'] {
+  color: #151515;
+  border-color: #151515;
+}
+.creator p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #626262;
+  margin: 8px 0 14px;
+}
+.cpanel label {
+  font-size: 12px;
+  margin: 12px 0;
+  display: block;
+}
+.creator .cpanel input,
+.creator .cpanel select {
+  width: 100%;
+  margin: 6px 0 0;
+  font-size: 12px;
+  padding: 0 9px;
+  height: 35px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.creator .cpanel .line {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.creator .traceNode {
+  width: 100%;
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 0;
+  min-height: 37px;
+}
+.creator .traceNode span {
+  color: #777;
+  flex: none;
+}
+.creator .traceNode code {
+  margin-left: auto;
+  max-width: 45%;
+}
+.creator .cbar {
+  gap: 8px;
+  border-top: 1px solid #ddd;
+  min-height: 33px;
+  font-size: 11px;
+  color: #666;
+  padding: 0 20px;
+}
+@media (max-width: 1050px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr) 274px;
+  }
+  .creator .ctool {
+    padding: 9px;
+    gap: 4px;
+  }
+  .creator .ctool button {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 800px) {
+  main.canvasPage {
+    padding: 0;
+  }
+  .canvasPage .heading {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    height: auto;
+    gap: 8px;
+  }
+  .canvasPage h1 {
+    font-size: 18px;
+  }
+  .creator {
+    height: auto;
+  }
+  .creator .bench {
+    display: flex;
+    flex-direction: column;
+  }
+  .creator .stage {
+    height: 55dvh;
+    min-height: 390px;
+  }
+  .creator .detailsPane {
+    border: 0;
+    border-top: 1px solid #ddd;
+  }
+  .creator .ctool {
+    flex-wrap: wrap;
+  }
+  .creator .cbar {
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+}
+
+.canvasPage .heading {
+  justify-content: flex-start;
+  gap: 18px;
+}
+.canvasPage .taskOrigin {
+  margin-left: auto;
+  font-size: 12px;
+}
+.task:has(button + button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.task button + button {
+  font-weight: 550;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .compactTasks {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .canvasPage .heading h1 {
+    display: none;
+  }
+  .canvasPage .heading {
+    gap: 5px;
+  }
+  .canvasPage .taskOrigin {
+    margin: 0;
+    min-height: 26px;
+  }
+  .creator .toolSpace {
+    display: none;
+  }
+  .creator .ctool {
+    justify-content: center;
+    gap: 6px;
+  }
+  .creator .ctool button {
+    min-height: 33px;
+  }
+  .creator .ctool .toolGroup {
+    padding-left: 5px;
+  }
+  .creator .ctool button svg {
+    width: 15px;
+  }
+  .creator .cbar {
+    justify-content: center;
+  }
+}

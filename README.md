@@ -22,6 +22,10 @@ On Linux, ensure that the workspace directory and its engine subdirectory are wr
 
 Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `docker compose down` or **Stop Studio.cmd**. Saved data stays in `local/workspace`. The repository contains source, manifests and lockfiles. The Windows compiler, editor, local data, installed modules and caches are excluded.
 
+## Visual algorithm creator
+
+Create a **Probability graph** from **New project** or open the Bayesian problem in **Left to solve**. Connect nodes, inspect exact fractions, compare optimization plans and verify the result with the local Lean worker. The [editor walkthrough](docs/creator.md) includes the solved posterior example, node semantics, keyboard controls and proof scope.
+
 ## Verify an algorithm in five minutes
 
 1. In **Blueprints**, choose **Event pipeline** and create a project. The starting event has probability 1/2.
@@ -41,7 +45,7 @@ The dashboard supports list and grid views, search with Ctrl+K, status filters, 
 
 ## What Lean checks
 
-The [proof library](Project/LeanMath/Engine.lean) proves model identities and bounds. The [compiler](studio/lib/algorithm.ts) specializes these results to the saved parameters. Probabilities in event pipelines are evaluated as exact fractions of the saved decimal values. Built-in densities and mass functions use symbolic real-valued specifications in Lean.
+The [proof library](Project/LeanMath/Engine.lean) proves model identities and bounds. The [compiler](studio/lib/algorithm.ts) specializes these results to the saved parameters. Probabilities in graphs and event pipelines are evaluated as exact fractions of the saved decimal values. Built-in densities and mass functions use symbolic real-valued specifications in Lean.
 
 | Model | Formal claim |
 | --- | --- |
@@ -51,6 +55,7 @@ The [proof library](Project/LeanMath/Engine.lean) proves model identities and bo
 | Bayes | The factored evidence expression gives the same posterior in [0, 1] under positive evidence. |
 | Normal | Standardization preserves a strictly positive density for positive scale. |
 | Geometric | The difference of survival probabilities equals first-success mass in [0, 1]. |
+| Probability graph | The connected event calculation agrees with its optimized form, lies in [0, 1] and equals the reported exact fraction. |
 | Event pipeline | Each step preserves the reference semantics and probability bounds. Lean also checks the final rational value. |
 
 The proof scope excludes floating-point rounding, empirical independence, distribution fit, timing and optimality of runtime. A density can exceed one. The compiler supports a closed operation set. There is no endpoint for arbitrary Lean execution.

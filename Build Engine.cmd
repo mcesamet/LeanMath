@@ -2,7 +2,7 @@
 setlocal
 call "%~dp0tools\studio-env.cmd"
 if not exist local\workspace\engine mkdir local\workspace\engine
-tar.exe -cf - engine studio/lib/algorithm.ts Project/lakefile.toml Project/lake-manifest.json Project/lean-toolchain Project/LeanMath/Engine.lean | docker.exe build -t leanmath-engine:latest -f engine/Dockerfile -
+tar.exe -cf - engine studio/lib/algorithm.ts studio/lib/circuit.ts Project/lakefile.toml Project/lake-manifest.json Project/lean-toolchain Project/LeanMath/Engine.lean | docker.exe build -t leanmath-engine:latest -f engine/Dockerfile -
 if errorlevel 1 exit /b 1
 docker.exe compose up -d --no-build --wait engine
 exit /b %errorlevel%

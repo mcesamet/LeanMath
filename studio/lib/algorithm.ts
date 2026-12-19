@@ -1,6 +1,19 @@
+import {
+  type Circuit,
+  canonical,
+  analyze,
+  lower,
+  frac,
+  flip,
+  ratio,
+  bound,
+  mul,
+  add,
+  power,
+} from './circuit.ts'
 // This module is shared by the browser, the queue API and the isolated Lean worker.
 // The compiler accepts finite numbers and a closed set of operators, never snippets.
-export const version = '0.2.0'
+export const version = '0.3.0'
 export const operations = {
   flip: 'Complement',
   both: 'Independent intersection',
@@ -11,7 +24,7 @@ export const operations = {
 } as const
 export type Op = keyof typeof operations
 export type Step = { op: Op; value: number; weight: number }
-export type ModelInput = { model: number; args: number[]; steps?: Step[] }
+export type ModelInput = { model: number; args: number[]; steps?: Step[]; circuit?: Circuit }
 export const defaultStep = (op: Op): Step => ({
   op,
   value: op === 'every' || op === 'anyOf' ? 3 : 0.5,
@@ -38,6 +51,10 @@ export function validSteps(steps: Step[]) {
 }
 export function normalize(q: ModelInput): ModelInput {
   const { model: m, args: p } = q
+  if (m === 7) {
+    if (!q.circuit || !Array.isArray(p) || p.length) throw Error('Invalid graph project.')
+    return { model: m, args: [], circuit: canonical(q.circuit) }
+  }
   if (
     !Array.isArray(p) ||
     !Number.isSafeInteger(m) ||
@@ -66,41 +83,6 @@ export function normalize(q: ModelInput): ModelInput {
       ? { steps: (q.steps ?? []).map(({ op, value, weight }) => ({ op, value, weight })) }
       : {}),
   }
-}
-type F = [bigint, bigint]
-function reduce(a: bigint, b: bigint): F {
-  let x = a < 0n ? -a : a,
-    y = b
-  while (y) {
-    const t = x % y
-    x = y
-    y = t
-  }
-  return [a / x, b / x]
-}
-function frac(n: number): F {
-  const [s, e] = n.toString().split('e'),
-    d = (s.split('.')[1] || '').length - Number(e || 0)
-  return reduce(
-    BigInt(s.replace('.', '')) * 10n ** BigInt(Math.max(0, -d)),
-    10n ** BigInt(Math.max(0, d)),
-  )
-}
-const mul = ([a, b]: F, [c, d]: F) => reduce(a * c, b * d)
-const add = ([a, b]: F, [c, d]: F) => reduce(a * d + b * c, b * d)
-const flip = ([a, b]: F): F => [b - a, b]
-const ratio = ([n, d]: F) => (d === 1n ? String(n) : String(n) + '/' + d)
-const bound = (x: F) => {
-  if (x[1].toString(2).length > 512)
-    throw Error(
-      'The exact denominator exceeds 512 bits. Reduce the trial count or use shorter decimals.',
-    )
-  return x
-}
-function power([a, b]: F, n: number): F {
-  if ((b.toString(2).length - 1) * n > 512)
-    throw Error('Power exceeds the 512-bit interactive limit. Reduce trials or decimal precision.')
-  return bound([a ** BigInt(n), b ** BigInt(n)])
 }
 export function evaluate(seed: number, steps: Step[]) {
   if (!unit(seed) || !validSteps(steps))
@@ -209,6 +191,12 @@ export const rewrites = [
     'Power reduction and factored mixtures',
     'Equal reference and optimized probabilities, bounds and exact output',
   ],
+  [
+    'Graph compilation',
+    'Direct topological evaluation',
+    'Exact fractions · shared subexpressions',
+    'Equivalent graph evaluation, probability bounds and exact result',
+  ],
 ]
 // Execute both algebraic plans for comparison. Formal claims concern the ideal
 // expressions, not the rounding or overflow of these finite precision previews.
@@ -220,6 +208,10 @@ export function compare(input: ModelInput) {
     let f = 1
     for (let j = 2; j <= k; j++) f *= j
     return f
+  }
+  if (m === 7) {
+    const { result } = analyze(q.circuit!)
+    return { ref: result!.ref, fast: result!.num, delta: Math.abs(result!.ref - result!.num) }
   }
   let ref = 0,
     fast = 0
@@ -276,6 +268,16 @@ export function compile(input: ModelInput) {
     tactic = '',
     defs = ''
   switch (m) {
+    case 7: {
+      const graph = lower(q.circuit!)
+      defs = graph.defs
+      claim =
+        '(output.spec = output.fast ∧ 0 ≤ output.fast ∧ output.fast ≤ 1) ∧\n    output.fast = (' +
+        graph.exact +
+        ' : ℚ)'
+      tactic = 'exact ⟨Event.sound output, by decide +kernel⟩'
+      break
+    }
     case 0: {
       const t = x + ' ' + y + ' ' + z
       claim = 'jointSpec ' + t + ' = jointFast ' + t + ' ∧ 0 < jointFast ' + t
