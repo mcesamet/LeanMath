@@ -26,6 +26,10 @@ Visit [http://127.0.0.1:3210](http://127.0.0.1:3210). Stop both services with `d
 
 Create a **Probability graph** from **New project** or open the Bayesian problem in **Left to solve**. Connect nodes, inspect exact fractions, compare optimization plans and verify the result with the local Lean worker. The [editor walkthrough](docs/creator.md) includes the solved posterior example, node semantics, keyboard controls and proof scope.
 
+## Formal verification and optional AI
+
+Use the [Algorithm Verifier](docs/verifier.md) to follow the proof for each connected node, inspect Lean diagnostics and export a trace. The optional Astra tab accepts your own OpenAI API key for graph proposals and proof reviews. Lean runs offline and remains the authority for proof status.
+
 ## Verify an algorithm in five minutes
 
 1. In **Blueprints**, choose **Event pipeline** and create a project. The starting event has probability 1/2.

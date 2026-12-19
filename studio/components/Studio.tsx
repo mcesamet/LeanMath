@@ -41,6 +41,7 @@ import katex from 'katex'
 import { Project, Workspace, models, compute, checks, format } from '../lib/models'
 import { Engine, Steps, Trace } from './Engine'
 import { compile, starter, type Step, rewrites } from '../lib/algorithm'
+import { Brain } from './Brain'
 import Canvas from './Canvas'
 import { preset, bayesGraph, type Circuit } from '../lib/circuit'
 import { Graph } from './Graph'
@@ -199,7 +200,8 @@ export default function Studio({ initial }: { initial: Workspace }) {
     .sort((a, b) => (old ? a.changed - b.changed : b.changed - a.changed))
   const graphDirty = p?.model === 7 && JSON.stringify(draft) !== JSON.stringify(p.circuit)
   const stepChange = graphDirty || JSON.stringify(steps) !== JSON.stringify(p?.steps ?? [])
-  const go = (i: number, v = p, force = false) => {
+  const [focus, focusNode] = useState('')
+  const go = (i: number, v = p, force = false, node = '') => {
     if (
       !force &&
       page === 1 &&
@@ -211,9 +213,15 @@ export default function Studio({ initial }: { initial: Workspace }) {
     setModal('')
     setQuery('')
     setPage(i)
+    focusNode(node)
     if (i === 1 && v?.model === 7) setCompact(true)
     else if (page === 1 && p?.model === 7) setCompact(false)
-    const route = i === 1 && v?.model === 7 ? '?graph=' + v.id : window.location.pathname
+    const route =
+      i === 2 && v
+        ? '?verify=' + v.id + (node ? '&node=' + encodeURIComponent(node) : '')
+        : i === 1 && v?.model === 7
+          ? '?graph=' + v.id
+          : window.location.pathname
     if (window.location.search || route.startsWith('?'))
       window.history.replaceState(null, '', route)
     setMobile(false)
@@ -232,7 +240,10 @@ export default function Studio({ initial }: { initial: Workspace }) {
   useEffect(() => {
     const graphId = new URLSearchParams(location.search).get('graph')
     const requested = projects.find((v) => v.id === graphId && v.model === 7)
-    go(requested ? 1 : 0, requested ?? projects.find((v) => v.id === db.pin))
+    const params = new URLSearchParams(location.search)
+    const proof = projects.find((v) => v.id === params.get('verify'))
+    if (proof) go(2, proof, false, params.get('node') ?? '')
+    else go(requested ? 1 : 0, requested ?? projects.find((v) => v.id === db.pin))
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -600,7 +611,9 @@ export default function Studio({ initial }: { initial: Workspace }) {
             <CircleHelp />
           </button>
         </header>
-        <main className={page === 1 && m === 7 ? 'canvasPage' : ''}>
+        <main
+          className={page === 1 && m === 7 ? 'canvasPage' : page === 2 ? 'verificationPage' : ''}
+        >
           <div className="row heading">
             {page === 1 && m === 7 ? (
               <>
@@ -749,7 +762,8 @@ export default function Studio({ initial }: { initial: Workspace }) {
               rev={db.rev}
               busy={busy}
               save={() => update(p, { circuit: draft, checked: false })}
-              open={(i) => go(i, { ...p, circuit: draft }, true)}
+              focus={focus}
+              open={(i, node) => go(i, { ...p, circuit: draft }, true, node)}
               create={() => create(7)}
             />
           )}
@@ -871,7 +885,14 @@ export default function Studio({ initial }: { initial: Workspace }) {
           )}
           {page === 2 && p && (
             <>
-              <Engine key={p.id} project={p} rev={db.rev} edit={() => go(1)} open={() => go(4)} />
+              <Engine
+                key={p.id}
+                project={p}
+                rev={db.rev}
+                focus={focus}
+                edit={(node) => go(1, p, false, node)}
+                open={() => go(4)}
+              />
               <div className="columns">
                 <section>
                   <div className="eyebrow">Numerical verification</div>
@@ -1085,6 +1106,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
           {page === 7 && (
             <section>
               <h2>Local workspace</h2>
+              <Brain />
               <p>
                 Projects, notes and check results are saved in LeanMath/local/workspace. This
                 installation is designed for a single user on this computer.
@@ -1099,7 +1121,7 @@ export default function Studio({ initial }: { initial: Workspace }) {
               </div>
               <div className="line">
                 <span>Studio</span>
-                <b>0.3.0</b>
+                <b>0.4.0</b>
               </div>
               <div className="actions">
                 <button

@@ -32,6 +32,7 @@ import { format, models, type Project } from '../lib/models'
 import type { Snapshot, EngineRecord } from '../lib/records'
 import { analyze, catalog } from '../lib/circuit'
 import './engine.css'
+import { Verifier } from './Verifier'
 
 export function Steps({ steps, onChange }: { steps: Step[]; onChange: (v: Step[]) => void }) {
   const [op, setOp] = useState<Op>('anyOf')
@@ -178,8 +179,15 @@ function download(name: string, value: string) {
 const fmt = (x: number) => (Number.isFinite(x) ? format(x) : 'Out of range')
 const showDate = (v: number) => new Date(v).toLocaleString()
 const active = (r: EngineRecord) => r.status === 'queued' || r.status === 'running'
-type Props = { project: Project; rev: string; full?: boolean; open: () => void; edit: () => void }
-export function Engine({ project: p, rev, full = false, open, edit }: Props) {
+type Props = {
+  project: Project
+  rev: string
+  full?: boolean
+  open: () => void
+  edit: (id?: string) => void
+  focus?: string
+}
+export function Engine({ project: p, rev, full = false, open, edit, focus }: Props) {
   const [data, setData] = useState<Snapshot>(),
     [selected, setSelected] = useState(''),
     [error, setError] = useState(''),
@@ -228,11 +236,14 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
     cmp = compare(p)
   } catch (e) {
     return (
-      <section>
-        <h2>Invalid saved model</h2>
-        <p>{(e as Error).message}</p>
-        <button onClick={edit}>Edit parameters</button>
-      </section>
+      <div className="enginePanel">
+        <section>
+          <h2>Proof blocked</h2>
+          <p>{(e as Error).message}</p>
+          <button onClick={() => edit()}>Edit parameters</button>
+        </section>
+        <Verifier p={p} stale={false} edit={edit} focus={focus} />
+      </div>
     )
   }
   const history = data?.history ?? []
@@ -268,7 +279,7 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
             <p>
               {goal}.{' '}
               {p.model >= 6
-                ? 'The kernel also checks the exact fraction.'
+                ? 'Each connected step has its own Lean theorem.'
                 : 'The theorem applies to the saved parameters interpreted as exact decimals.'}
             </p>
           </div>
@@ -284,7 +295,7 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
                 {ok ? 'Verify again' : 'Verify in Lean'}
               </button>
             )}
-            <button onClick={full ? edit : open}>
+            <button onClick={full ? () => edit() : open}>
               {full ? 'Edit algorithm' : 'Open engine'}
               <ArrowRight />
             </button>
@@ -323,6 +334,16 @@ export function Engine({ project: p, rev, full = false, open, edit }: Props) {
         {error && <p role="alert">{error}</p>}
         {latest?.status === 'failed' && <pre>{latest.log}</pre>}
       </section>
+      {!full && (
+        <Verifier
+          p={p}
+          latest={latest}
+          stale={history.length > 0 && !latest}
+          edit={edit}
+          focus={focus}
+          offline={!!data && !online}
+        />
+      )}
       {full && (
         <>
           <div className="engineGrid">

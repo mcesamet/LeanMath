@@ -3,6 +3,7 @@ import {
   canonical,
   analyze,
   lower,
+  obligation,
   frac,
   flip,
   ratio,
@@ -13,7 +14,7 @@ import {
 } from './circuit.ts'
 // This module is shared by the browser, the queue API and the isolated Lean worker.
 // The compiler accepts finite numbers and a closed set of operators, never snippets.
-export const version = '0.3.0'
+export const version = '0.4.0'
 export const operations = {
   flip: 'Complement',
   both: 'Independent intersection',
@@ -364,6 +365,7 @@ export function compile(input: ModelInput) {
               : atom(value) + (op === 'blend' ? ' ' + atom(weight) : '')
         defs += 'def stage' + (j + 1) + ' : Event := Event.' + op + ' stage' + j + ' ' + tail + '\n'
       })
+      defs += result.trace.map((t, k) => obligation('stage' + k, t.value)).join('\n') + '\n'
       defs += 'def output := stage' + steps.length + '\n\n'
       claim =
         '(output.spec = output.fast ∧ 0 ≤ output.fast ∧ output.fast ≤ 1) ∧\n    output.fast = (' +
@@ -381,4 +383,29 @@ export function compile(input: ModelInput) {
     tactic +
     '\n\n#print axioms certificate\nend LeanMath.Generated\n'
   )
+}
+
+/** Accept only a complete set of axiom reports from the generated file. */
+export function auditReports(source: string, log: string) {
+  const expected = Array.from(source.matchAll(/^#print axioms (\w+)$/gm), (m) => m[1])
+  const reports: Record<string, string[]> = {}
+  for (const m of log.matchAll(
+    /'LeanMath\.Generated\.(\w+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)/g,
+  )) {
+    const names = (m[2] ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    if (expected.includes(m[1])) reports[m[1]] = names
+  }
+  const axioms = [...new Set(Object.values(reports).flat())]
+  const missing = expected.filter((n) => !Object.hasOwn(reports, n))
+  const forbidden = axioms.filter((s) => !['propext', 'Classical.choice', 'Quot.sound'].includes(s))
+  return {
+    reports,
+    axioms,
+    missing,
+    forbidden,
+    ok: expected.includes('certificate') && !missing.length && !forbidden.length,
+  }
 }

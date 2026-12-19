@@ -170,6 +170,112 @@ try {
     .locator(".proofLabel")
     .filter({ hasText: "Lean verified" })
     .waitFor();
+  await btn("Verifier");
+  await verified();
+  const explorer = page.locator(".verifier");
+  await explorer.getByText("5 of 5 obligations verified").waitFor();
+  assert.equal(await explorer.locator(".proofNode.vVerified").count(), 5);
+  await btn("Inspect Bayes update · Verified");
+  await explorer.getByText("7/20", { exact: true }).waitFor();
+  await btn("Inspect proof");
+  await explorer
+    .locator("pre:visible")
+    .first()
+    .getByText(/theorem check_g3/)
+    .or(explorer.locator("pre:visible").filter({ hasText: "theorem check_g3" }))
+    .first()
+    .waitFor();
+  await btn("Diagnostics");
+  await explorer.getByText("No errors in the verified run.").waitFor();
+  await btn("Proof trace");
+  await page.getByLabel("Filter obligations").fill("check_g3");
+  assert.equal(await explorer.locator(".vlist button").count(), 1);
+  await btn("Dependency graph");
+  await btn("Proof");
+  await shot("verifier");
+  await btn("Astra");
+  await explorer.getByText(/3 of 3 local requests/).waitFor();
+  assert.ok(
+    await explorer.getByRole("button", { name: "Ask Astra" }).isDisabled(),
+  );
+  await explorer
+    .getByLabel("OpenAI API key")
+    .fill("sk-" + "localtest".repeat(4));
+  await btn("Load key locally");
+  await explorer.getByText("Key loaded").waitFor();
+  await btn("Disconnect");
+  await explorer.getByText("BYOK").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await page.setViewportSize({ width: 1420, height: 910 });
+  await btn("Edit node");
+  await creator.locator('[data-id="update"] .chosen').waitFor();
+  await creator.locator('.nodeVerdict[title="Verified"]').first().waitFor();
+  await btn("Astra");
+  await creator.getByText(/3 of 3 local requests/).waitFor();
+  assert.ok(
+    await creator.getByRole("button", { name: "Propose graph" }).isDisabled(),
+  );
+  // Exercise applying and undoing a proposed graph without sending an API request.
+  const mockAdvice = async (route) => {
+    const payload = route.request().postDataJSON();
+    await route.fulfill({
+      json: {
+        remaining: 2,
+        allowance: 3,
+        expires: Date.now() + 60000,
+        next: null,
+        ...(payload?.action === "ask"
+          ? {
+              advice: {
+                answer: "A test suggestion",
+                exact: "1/2",
+                graph: [
+                  {
+                    op: "atom",
+                    label: "Mock probability",
+                    id: "n0",
+                    x: 0,
+                    y: 0,
+                    value: 0.5,
+                    inputs: [],
+                  },
+                  {
+                    op: "result",
+                    label: "Mock result",
+                    id: "n1",
+                    x: 300,
+                    y: 0,
+                    value: 0,
+                    inputs: ["n0"],
+                  },
+                ],
+              },
+            }
+          : {}),
+      },
+    });
+  };
+  await page.route("**/api/brain", mockAdvice);
+  await btn("Inspector");
+  await btn("Astra");
+  await creator.getByText("Key loaded").waitFor();
+  await creator
+    .getByRole("textbox", { name: "Describe a probability algorithm" })
+    .fill("Use one half");
+  await btn("Propose graph");
+  await btn("Apply as draft");
+  assert.equal(await result.innerText(), "1/2");
+  assert.equal(await creator.locator(".proofLabel").innerText(), "Preview");
+  await btn("Undo");
+  assert.equal(await result.innerText(), "4/7");
+  await page.unroute("**/api/brain", mockAdvice);
+  console.log(
+    "PASS verifier trace, source, navigation, mobile, local BYOK session without provider calls",
+  );
   await btn("Trace");
   assert.equal(await creator.locator(".traceNode").count(), 5);
   await page.setViewportSize({ width: 390, height: 844 });

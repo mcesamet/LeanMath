@@ -1,13 +1,13 @@
 {
   "name": "leanmath-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/models.test.mjs tests/engine.test.mjs tests/evidence.test.mjs tests/circuit.test.mjs",
+    "test": "node --experimental-strip-types --test tests/models.test.mjs tests/engine.test.mjs tests/evidence.test.mjs tests/circuit.test.mjs tests/verification.test.mjs",
     "format": "prettier --write app components lib tests"
   },
   "dependencies": {

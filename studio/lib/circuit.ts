@@ -352,6 +352,16 @@ export function canonical(raw: Circuit) {
       )
     })
 }
+// Each generated obligation has its own kernel-checked equality and axiom report.
+export function obligation(name: string, exact: string) {
+  return [
+    'theorem check_' + name + ' :',
+    '    (' + name + '.spec = ' + name + '.fast ∧ 0 ≤ ' + name + '.fast ∧ ' + name + '.fast ≤ 1) ∧',
+    '    ' + name + '.fast = (' + exact + ' : ℚ) := by',
+    '  exact ⟨Event.sound ' + name + ', by decide +kernel⟩',
+    '#print axioms check_' + name,
+  ].join('\n')
+}
 export function lower(raw: Circuit) {
   const graph = canonical(raw)
   const a = analyze(graph)
@@ -371,6 +381,7 @@ export function lower(raw: Circuit) {
         (repeats(b.op) ? ' ' + b.value : b.op === 'posterior' ? ' (by decide +kernel)' : '')
     const alias = a.aliases.get(b.id)
     defs.push('def ' + name + ' : Event := ' + (alias ?? rhs))
+    if (b.op !== 'result') defs.push(obligation(name, a.values.get(b.id)!.exact))
   }
   return { defs: defs.join('\n') + '\n\n', exact: a.result!.exact }
 }

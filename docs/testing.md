@@ -71,3 +71,7 @@ Set `CHROME_CHANNEL=chrome` to use installed Chrome. By default, the suite write
 | Long first build | The Linux image fetches a checked Lean archive, pinned dependencies and selected Mathlib caches. Confirm network access and available storage. |
 
 Back up `local/workspace` with both services stopped. Restore that directory to the same location before restarting. Workspace settings exports the project JSON. Proof records have their own export controls.
+
+## Verifier and assistant
+
+The Studio test suite exercises per-node axiom completeness, mapping Lean diagnostics to graph nodes, stale and cancelled evidence, invalid AI proposals, and origin, expiry and usage checks. A mock replaces the provider transport during API tests. The browser suite exercises verification, source inspection, the graph and trace views, node navigation and local loading and removal of a dummy key. CI needs no provider credentials and sends no paid requests.

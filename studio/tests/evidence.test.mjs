@@ -13,6 +13,7 @@ const run = {
   hash: sha(source),
   source,
   finish: 1,
+  log: "'LeanMath.Generated.certificate' depends on axioms: [propext]",
   status: 'verified',
 }
 function current(row, project = p, environment = build) {

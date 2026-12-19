@@ -57,7 +57,13 @@ import { compile } from '../lib/algorithm'
 import type { Project } from '../lib/models'
 import type { Snapshot } from '../lib/records'
 import './canvas.css'
-type FlowNode = Node<Block & { exact?: string; issue?: string; inactive: boolean }, 'math'>
+import { Brain } from './Brain'
+import { mark } from './Verifier'
+import { review, type Verdict } from '../lib/verification'
+type FlowNode = Node<
+  Block & { verdict: Verdict; exact?: string; issue?: string; inactive: boolean },
+  'math'
+>
 const nameOf = (n: Block) => n.label || catalog[n.op].title
 const symbol = (op: Kind) =>
   op === 'atom'
@@ -77,7 +83,8 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 function MathBlock({ data: n, selected }: NodeProps<FlowNode>) {
   const op = n.op,
     def = catalog[op],
-    Icon = symbol(op)
+    Icon = symbol(op),
+    Badge = mark(n.verdict)
   return (
     <div
       className={['mathBlock', op, selected ? 'chosen' : '', n.inactive ? 'scratch' : ''].join(' ')}
@@ -87,6 +94,9 @@ function MathBlock({ data: n, selected }: NodeProps<FlowNode>) {
         <Icon />
         <strong>{nameOf(n)}</strong>
         {repeats(op) && <b>×{n.value}</b>}
+        <span className="nodeVerdict" title={n.verdict} aria-label={n.verdict}>
+          <Badge />
+        </span>
       </div>
       {def.ports.map((title, i) => (
         <div className="port" key={title}>
@@ -141,7 +151,8 @@ type Props = {
   rev: string
   busy: boolean
   save: () => Promise<string | undefined>
-  open: (i: number) => void
+  focus?: string
+  open: (i: number, node?: string) => void
   create: () => void
 }
 export default function Canvas(props: Props) {
@@ -151,12 +162,16 @@ export default function Canvas(props: Props) {
     </ReactFlowProvider>
   )
 }
-function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create }: Props) {
+function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create, focus }: Props) {
   const flow = useReactFlow<FlowNode>(),
     { zoom } = useViewport()
   const stage = useRef<HTMLDivElement>(null),
     file = useRef<HTMLInputElement>(null)
-  const [selected, select] = useState(graph.find((n) => n.op === 'posterior')?.id ?? graph[0].id)
+  const [selected, select] = useState(
+    graph.find((n) => n.id === focus)?.id ??
+      graph.find((n) => n.op === 'posterior')?.id ??
+      graph[0].id,
+  )
   const [edge, highlight] = useState(''),
     [tab, setTab] = useState('Inspector')
   const [library, show] = useState(false),
@@ -236,6 +251,17 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
   // Controlled nodes must retain dimensions across proof polling, zoom and selection.
   // These measurements belong to the viewport and never enter the saved graph.
   const [sizes, setSizes] = useState(() => new Map<string, FlowNode['measured']>())
+  const feedback = useMemo(
+    () =>
+      new Map(
+        review(
+          { ...project, circuit: graph },
+          record,
+          src !== saved || (!!snapshot?.history.length && !record),
+        ).nodes.map((x) => [x.id, x.state]),
+      ),
+    [project, graph, record, src, saved, snapshot?.history.length],
+  )
   const nodes = useMemo<FlowNode[]>(
     () =>
       graph.map((n) => ({
@@ -249,10 +275,11 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
           exact: a.values.get(n.id)?.exact,
           issue: a.issues.get(n.id),
           inactive: !a.live.has(n.id),
+          verdict: feedback.get(n.id) ?? 'Ready',
         },
         ariaLabel: nameOf(n),
       })),
-    [graph, a, selected, sizes],
+    [graph, a, selected, sizes, feedback],
   )
   function pick(id: string) {
     select(id)
@@ -359,7 +386,7 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
       const revision = dirty ? await save() : rev
       if (!revision) return
       if (page !== -1) {
-        open(page)
+        open(page, selected)
         return
       }
       const r = await fetch('/api/engine', {
@@ -661,13 +688,32 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
             </div>
           </div>
           <div className="ctabs">
-            {['Inspector', 'Trace', 'Optimize'].map((t) => (
+            {['Inspector', 'Trace', 'Optimize', 'Astra'].map((t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
                 {t}
               </button>
             ))}
           </div>
           <div className="cpanel">
+            {tab === 'Astra' && (
+              <Brain
+                design
+                context={JSON.stringify(
+                  graph.map((n, i) => ({
+                    index: i,
+                    op: n.op,
+                    value: n.value,
+                    inputs: n.inputs.map((id) => graph.findIndex((b) => b.id === id)),
+                  })),
+                )}
+                apply={(next) => {
+                  if (edit(next)) {
+                    pick(next[0].id)
+                    fit()
+                  }
+                }}
+              />
+            )}
             {tab === 'Inspector' &&
               (item ? (
                 <div key={item.id}>
@@ -681,6 +727,15 @@ function Editor({ project, graph, setGraph, dirty, rev, busy, save, open, create
                     )}
                   </div>
                   <p>{catalog[item.op].hint}</p>
+                  <button
+                    className="proofLink"
+                    disabled={busy || submitting}
+                    onClick={() => action(2)}
+                  >
+                    <ShieldCheck />
+                    {feedback.get(item.id)} · Inspect proof
+                    <ArrowUpRight />
+                  </button>
                   {a.issues.has(item.id) && <strong>{a.issues.get(item.id)}</strong>}
                   {!a.live.has(item.id) && (
                     <p>Outside the result path. Excluded from verification.</p>

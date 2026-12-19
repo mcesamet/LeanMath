@@ -1,0 +1,494 @@
+.verificationPage {
+  max-width: 1590px;
+  padding: 28px clamp(16px, 3vw, 60px) 60px;
+}
+.verificationPage .heading {
+  margin-bottom: 18px;
+}
+.verificationPage h1 {
+  font-size: 33px;
+}
+.verificationPage .enginePanel {
+  gap: 16px;
+}
+.verificationPage .enginePanel > section:first-child:not(.verifier) {
+  padding: 17px 22px;
+}
+.verificationPage .engineHero {
+  margin: 9px 0 14px;
+}
+.verificationPage .engineHero h2,
+.vhead h2 {
+  font-size: 19px;
+}
+.verificationPage .engineHero p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.verificationPage .proofState {
+  padding: 10px 12px;
+}
+.verifier {
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+.vhead,
+.vrow,
+.vtools,
+.vbottom,
+.vpair,
+.vnav,
+.vfoot,
+.vlinks,
+.vsearch,
+.vclaim,
+.vstate,
+.brain b,
+.proofNode > span,
+.vprogress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vhead,
+.vrow,
+.vbottom,
+.vpair,
+.proofNode > span {
+  justify-content: space-between;
+}
+.vhead {
+  padding: 18px 22px 12px;
+  flex-wrap: wrap;
+}
+.vhead h2 {
+  margin: 0 0 3px;
+}
+.vhead span,
+.vbottom span,
+.vlinks,
+.brain .row > span,
+.vdetail small,
+.brain small {
+  font-size: 12px;
+  color: #666;
+}
+.verifier button,
+.brain button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.verifier button svg,
+.brain svg,
+.vstate svg {
+  height: 15px;
+  width: 15px;
+  flex: none;
+}
+.verifier .vprogress {
+  margin: 0 22px 17px;
+  gap: 4px;
+}
+.verifier .vprogress button {
+  background: #e3e3e3;
+  min-height: 5px;
+  height: 5px;
+  padding: 0;
+  flex: 1;
+  border: none;
+  min-width: 0;
+}
+.verifier .vprogress .vVerified {
+  background: #202020;
+}
+.verifier .vprogress :is(.vInvalid, .vFailed, .vBlocked) {
+  background: repeating-linear-gradient(110deg, #222 0 3px, #ddd 3px 6px);
+}
+.verifier .vprogress button:hover {
+  box-shadow: 0 0 0 2px #aaa;
+}
+.vsplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr);
+  border-top: 1px solid #ddd;
+}
+.vleft,
+.vright {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vleft > .vrow {
+  padding: 10px 20px;
+  font-size: 13px;
+  height: 54px;
+}
+.vtools button[aria-pressed='true'],
+.vsearch button[aria-pressed='true'] {
+  background: #242424;
+  color: white;
+}
+.vrow .vtools {
+  gap: 4px;
+}
+.vrow .vtools button {
+  padding: 0 7px;
+}
+.vmap {
+  background-color: #f8f8f8;
+  background-image: radial-gradient(#d1d1d1 0.9px, transparent 1px);
+  background-size: 17px 17px;
+  overflow: auto;
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 300px;
+  max-height: 580px;
+  border-block: 1px solid #ddd;
+}
+.vmap > div > svg {
+  position: absolute;
+  inset: 0;
+}
+.verifier .proofNode {
+  position: absolute;
+  display: block;
+  height: 64px;
+  width: 146px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 1px solid #a6a6a6;
+  box-shadow: 0 2px 5px #0001;
+}
+.proofNode strong,
+.vlist strong,
+.proofNode code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  font-weight: 550;
+}
+.proofNode strong {
+  margin-bottom: 7px;
+}
+.verifier .proofNode[aria-pressed='true'] {
+  background: #202020;
+  color: white;
+  border-color: #161616;
+  outline: 1px solid #222;
+  outline-offset: 3px;
+}
+.verifier .proofNode:is(.vInvalid, .vFailed, .vBlocked) {
+  border-width: 2px;
+  border-style: dashed;
+}
+.verifier .proofNode.vUnused {
+  border-style: dashed;
+  color: #707070;
+}
+.proofNode code {
+  font-size: 11px;
+}
+.vstate {
+  font-weight: 500;
+  font-size: 11px;
+  gap: 4px;
+  white-space: nowrap;
+}
+.vtitle .vstate {
+  border-radius: 20px;
+  padding: 5px 8px;
+  background: #efefef;
+}
+.vtitle .vVerified {
+  background: #222;
+  color: white;
+}
+.vbottom {
+  padding: 11px 18px;
+  flex-wrap: wrap;
+}
+.vbottom button {
+  border: none;
+  box-shadow: none;
+  padding: 0 5px;
+}
+.vright {
+  border-left: 1px solid #ddd;
+}
+.vnav {
+  height: 54px;
+  border-bottom: 1px solid #ddd;
+  padding: 0 14px;
+  gap: 3px;
+  justify-content: space-between;
+}
+.vnav button {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: #777;
+  padding: 0 7px;
+  box-shadow: none;
+}
+.vnav button[aria-pressed='true'] {
+  border-color: #1a1a1a;
+  color: #151515;
+}
+.vdetail {
+  padding: 12px 20px 18px;
+  font-size: 13px;
+  min-height: 340px;
+  max-height: 585px;
+  overflow: auto;
+}
+.vdetail .vtitle {
+  margin: 9px 0 14px;
+  flex-wrap: wrap;
+}
+.vtitle h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.vdetail p,
+.brain p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #565656;
+  margin: 10px 0 14px;
+}
+.vformula {
+  display: block;
+  background: #f5f5f5;
+  padding: 12px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+.vpair {
+  padding: 8px 0;
+  font-size: 12px;
+  border-bottom: 1px solid #eee;
+}
+.vpair span {
+  flex: none;
+  color: #666;
+}
+.vclaim,
+.vissue {
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.vclaim > svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.vclaim p {
+  margin: 5px 0;
+}
+.vlinks,
+.vfoot {
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.vlinks button {
+  white-space: normal;
+  min-height: 25px;
+  font-size: 11px;
+  padding: 4px 7px;
+}
+.vsearch {
+  padding: 2px 16px 12px;
+}
+.vsearch input {
+  margin: 0;
+  min-width: 0;
+  height: 34px;
+  font-size: 12px;
+}
+.vlist {
+  overflow: auto;
+  max-height: 460px;
+  flex: 1;
+  padding: 0 12px;
+}
+.verifier .vlist button {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  min-height: 52px;
+  border: none;
+  border-bottom: 1px solid #eee;
+  gap: 11px;
+  box-shadow: none;
+}
+.vlist button[aria-pressed='true'] {
+  background: #f0f0f0;
+  box-shadow: inset 2px 0 #222;
+}
+.vlist button > span:first-child {
+  color: #777;
+  font-variant-numeric: tabular-nums;
+}
+.vlist button code {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vlist .vstate {
+  width: 85px;
+  flex: none;
+}
+.vd {
+  margin: 12px 0;
+}
+.vd button {
+  white-space: normal;
+}
+.vdetail details {
+  margin: 14px 0;
+}
+.brain {
+  padding: 14px 0;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.creator .brain {
+  padding-top: 0;
+}
+.brain .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.brain label {
+  font-size: 12px;
+  display: block;
+  margin: 14px 0;
+}
+.brain input,
+.brain textarea {
+  display: block;
+  font-size: 12px;
+  width: 100%;
+  padding: 9px;
+  margin-top: 6px;
+}
+.brain textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+.brain pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.6 var(--mono);
+  background: #f7f7f7;
+  padding: 9px;
+  max-height: 260px;
+  overflow: auto;
+}
+.brain .advice {
+  border-top: 1px solid #ddd;
+  margin-top: 16px;
+  padding: 14px 0;
+}
+.brain .advice p {
+  white-space: pre-wrap;
+}
+.brain ol {
+  padding-left: 18px;
+  font-size: 12px;
+}
+.creator .ctabs {
+  padding-inline: 4px;
+}
+.creator .ctabs button {
+  padding: 0 4px;
+}
+.nodeVerdict {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+.nodeVerdict svg {
+  width: 15px;
+  height: 15px;
+}
+.creator .proofLink {
+  display: flex;
+  width: 100%;
+  margin-top: 14px;
+}
+@media (max-width: 1150px) {
+  .vsplit {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .vsplit {
+    display: block;
+  }
+  .vright {
+    border-left: 0;
+    border-top: 1px solid #ddd;
+  }
+  .vdetail {
+    max-height: none;
+  }
+  .vmap {
+    min-height: 300px;
+    flex: auto;
+  }
+  .vlist {
+    max-height: 320px;
+  }
+  .vhead {
+    padding: 14px;
+  }
+  .verificationPage h1 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 650px) {
+  .vdetail {
+    padding: 12px;
+  }
+  .vnav {
+    padding: 0 6px;
+  }
+  .vnav button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .vsearch,
+  .vrow,
+  .vbottom {
+    gap: 5px;
+  }
+  .verifier .vlist button {
+    gap: 5px;
+    padding: 0 4px;
+  }
+  .verificationPage .enginePanel > section:first-child:not(.verifier) {
+    padding: 15px;
+  }
+  .vlist button code {
+    max-width: 50px;
+  }
+  .verificationPage .engineHero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .vhead h2 {
+    font-size: 17px;
+  }
+}

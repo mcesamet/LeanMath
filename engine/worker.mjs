@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { compile, normalize, version } from "./algorithm.ts";
+import { compile, normalize, version, auditReports } from "./algorithm.ts";
 const dir = "/records";
 const read = (f) => JSON.parse(readFileSync(dir + "/" + f, "utf8"));
 function put(f, value) {
@@ -68,26 +68,27 @@ async function verify(source, id) {
       ps.on("close", (code) => {
         clearTimeout(timeout);
         clearInterval(cancel);
-        const report = log.match(/depends on axioms:\s*\[([^\]]*)\]/);
-        const axioms = report
-          ? report[1]
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : [];
-        const allowed = axioms.every((s) =>
-          ["propext", "Classical.choice", "Quot.sound"].includes(s),
-        );
+        const {
+          reports,
+          axioms,
+          ok: complete,
+          missing,
+          forbidden,
+        } = auditReports(source, log);
         const ok =
-          code === 0 &&
-          !reason &&
-          allowed &&
-          (report || log.includes("does not depend on any axioms")) &&
-          !/sorry|admit|error:/i.test(log);
+          code === 0 && !reason && complete && !/sorry|admit|error:/i.test(log);
+        if (!reason && code === 0 && !complete)
+          log +=
+            "\
+Missing reports " +
+            missing.join(", ") +
+            " / unexpected axioms " +
+            forbidden.join(", ");
         resolve({
           status:
             reason === "Cancelled" ? "cancelled" : ok ? "verified" : "failed",
           axioms,
+          reports,
           log: (reason || log || "Lean stopped with exit code " + code).slice(
             0,
             10000,

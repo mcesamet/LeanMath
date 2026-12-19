@@ -17,6 +17,7 @@ export type EngineRecord = {
   source?: string
   log?: string
   axioms?: string[]
+  reports?: Record<string, string[]>
 }
 export type Snapshot = {
   worker: { online: boolean; version?: string; lean?: string; library?: string }
