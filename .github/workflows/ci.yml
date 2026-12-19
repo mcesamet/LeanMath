@@ -42,12 +42,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Reserve space for Lean and Mathlib image layers
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h /
+          # The temporary Linux runner also ships Android, Haskell and .NET SDKs.
+          # This job uses only Docker, Node and Chromium.
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h /
       - name: Build the pinned proof worker and production UI
         run: |
           mkdir -p local/workspace/engine
           sudo chown -R 1000:1000 local/workspace
           docker compose build engine
+          df -h /
           docker compose build studio
+          df -h /
       - name: Test the Lean library in a disposable offline container
         run: |
           tar -cf - -C Project LeanMath LeanMath.lean Tests.lean TestSuite.lean Playground.lean Main.lean | docker run --rm -i --network none leanmath-engine:latest sh -ec 'tar -xf - && lake build LeanMath && lake test && lake env lean Playground.lean && lake env lean --run Main.lean'
