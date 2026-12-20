@@ -104,7 +104,7 @@ test('Dynamics and Physics cite distinct audited results', () => {
     Virial: 13,
     Readout: 8,
     Instability: 8,
-    Channels: 10,
+    Channels: 17,
   })) {
     assert.equal([...keys].filter((k) => k.startsWith(module + '.')).length, count, module)
   }

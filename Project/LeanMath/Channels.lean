@@ -134,5 +134,132 @@ theorem sharp (k : ℝ) :
   refine ⟨⟨?_,?_,?_⟩,?_,?_⟩
   all_goals norm_num [pair, reference, ρ, j, g, v, K, hr]
 
+/-- Exact criterion for the original scalar cap with matched channels.
+Only the amplitude-gradient part is available for velocity dispersion. -/
+theorem scalar_cap_iff [Fintype D] (h : Match f u) (hu : 0 < ρ u) :
+    ((∑ i, ρ (f i) * ∑ k, (v (f i) k)^2) ≤ ∑ k, K u k) ↔
+    ((∑ i, ρ (f i) * ∑ k, (v (f i) k - v u k)^2) ≤
+      ∑ k, (g u k)^2 / ρ u) := by
+  have hj (p : Data D) (k : D) : ρ p * v p k = j p k := by
+    by_cases hz : ρ p = 0
+    · have hd := directional p k
+      rw [hz, zero_mul] at hd
+      rw [hz, zero_mul]
+      nlinarith [sq_nonneg (g p k)]
+    unfold v
+    field_simp
+  have point (k : D) :
+      (∑ i, ρ (f i) * (v (f i) k - v u k)^2) - (g u k)^2 / ρ u =
+      (∑ i, ρ (f i) * (v (f i) k)^2) - K u k := by
+    have e (p : Data D) : ρ p * (v p k - v u k)^2 =
+        ρ p * (v p k)^2 - 2*v u k*j p k + (v u k)^2 * ρ p := by
+      rw [← hj p k]
+      ring
+    simp only [e, sum_add_distrib, sum_sub_distrib, ← mul_sum, h.mass, h.current]
+    have ex : 2*v u k*j u k - (v u k)^2 * ρ u + (g u k)^2 / ρ u = K u k := by
+      unfold v
+      field_simp
+      nlinarith [directional u k]
+    linarith
+  simp only [mul_sum]
+  rw [sum_comm, sum_comm (f := fun i k => ρ (f i) * (v (f i) k - v u k)^2)]
+  rw [← sub_nonpos, ← sub_nonpos (a := ∑ _, _), ← sum_sub_distrib, ← sum_sub_distrib]
+  simp_rw [point]
+
+/-- A free mode A exp(i(kx - k²t/2)) with its real spatial derivatives. -/
+def mode (A k t x : ℝ) : Data Unit :=
+  let θ := k*x - k^2*t/2
+  ⟨A * Real.cos θ, A * Real.sin θ,
+   fun _ => -k * (A * Real.sin θ), fun _ => k * (A * Real.cos θ)⟩
+
+theorem mode_space (A k t x : ℝ) :
+    HasDerivAt (fun y => (mode A k t y).a) ((mode A k t x).da ()) x ∧
+    HasDerivAt (fun y => (mode A k t y).b) ((mode A k t x).db ()) x := by
+  have h := ((hasDerivAt_id' x).const_mul k).sub_const (k^2*t/2)
+  constructor
+  · convert h.cos.const_mul A using 1 <;> simp [mode]; ring
+  · convert h.sin.const_mul A using 1 <;> simp [mode]; ring
+
+/-- The real and imaginary parts satisfy the free Schrödinger equation. -/
+theorem mode_free (A k t x : ℝ) :
+    HasDerivAt (fun r => (mode A k r x).a)
+      (-deriv (fun y => (mode A k t y).db ()) x / 2) t ∧
+    HasDerivAt (fun r => (mode A k r x).b)
+      (deriv (fun y => (mode A k t y).da ()) x / 2) t := by
+  have h := (((hasDerivAt_id' t).const_mul (k^2)).div_const 2).const_sub (k*x)
+  have ha := ((mode_space A k t x).1.const_mul k).deriv
+  have hb := ((mode_space A k t x).2.const_mul (-k)).deriv
+  constructor
+  · change HasDerivAt _ (-deriv (fun y => k * (mode A k t y).a) x / 2) t
+    rw [ha]
+    convert h.cos.const_mul A using 1 <;> simp [mode]; ring
+  · change HasDerivAt _ (deriv (fun y => -k * (mode A k t y).b) x / 2) t
+    rw [hb]
+    convert h.sin.const_mul A using 1 <;> simp [mode]; ring
+
+theorem mode_data (A k t x : ℝ) :
+    ρ (mode A k t x) = A^2 ∧ g (mode A k t x) () = 0 ∧
+    j (mode A k t x) () = k*A^2 ∧ K (mode A k t x) () = k^2*A^2 := by
+  have h := Real.sin_sq_add_cos_sq (k*x-k^2*t/2)
+  simp only [mode, ρ, g, j, K]
+  refine ⟨?_, by ring, ?_, ?_⟩
+  · linear_combination A^2 * h
+  · linear_combination k * A^2 * h
+  · linear_combination k^2 * A^2 * h
+
+def moving (A k t x : ℝ) (i : Bool) := mode A (if i then k else -k) t x
+def resting (A t x : ℝ) := mode (Real.sqrt 2 * A) 0 t x
+
+/-- Equal local density, density gradient and current for all space and time
+do not imply the scalar cap, even for free solutions. -/
+theorem free_violation (A k t x : ℝ) (ha : A ≠ 0) (hk : k ≠ 0) :
+    Match (moving A k t x) (resting A t x) ∧
+    K (resting A t x) () < ∑ i, ρ (moving A k t x i) * (v (moving A k t x i) ())^2 := by
+  have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+  have hc := mode_data (Real.sqrt 2 * A) 0 t x
+  have hp := mode_data A k t x
+  have hm := mode_data A (-k) t x
+  refine ⟨⟨?_,?_,?_⟩,?_⟩
+  all_goals
+    simp [moving, resting, v, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hp.1, hp.2.1,
+      hp.2.2.1, hm.1, hm.2.1, hm.2.2.1, mul_pow, hs, ha]
+  ring_nf
+  field_simp
+  positivity
+
+def ringWeight := 1 / Real.sqrt (4 * Real.pi)
+
+theorem ring_period (A t x : ℝ) :
+    moving A 1 t (x + 2 * Real.pi) = moving A 1 t x ∧
+    resting A t (x + 2 * Real.pi) = resting A t x := by
+  constructor
+  · funext i
+    cases i
+    · have e : -1 * (x + 2 * Real.pi) - (-1:ℝ)^2*t/2 =
+          (-1)*x - (-1:ℝ)^2*t/2 - 2*Real.pi := by ring
+      simp only [moving, mode, Bool.false_eq_true, ↓reduceIte, e,
+        Real.cos_sub_two_pi, Real.sin_sub_two_pi]
+    · have e : 1 * (x + 2 * Real.pi) - (1:ℝ)^2*t/2 =
+          1*x - (1:ℝ)^2*t/2 + 2*Real.pi := by ring
+      simp only [moving, mode, ↓reduceIte, e, Real.cos_add_two_pi, Real.sin_add_two_pi]
+  · simp [resting, mode]
+
+/-- A unit-mass counterexample on a periodic interval of length 2π. -/
+theorem ring_counterexample (t : ℝ) :
+    (∫ x in (0:ℝ)..2*Real.pi, ρ (resting ringWeight t x)) = 1 ∧
+    (∀ x, Match (moving ringWeight 1 t x) (resting ringWeight t x) ∧
+      K (resting ringWeight t x) () <
+        ∑ i, ρ (moving ringWeight 1 t x i) * (v (moving ringWeight 1 t x i) ())^2) := by
+  refine ⟨?_, fun x => free_violation _ _ _ x (by unfold ringWeight; positivity) one_ne_zero⟩
+  have h (x : ℝ) : ρ (resting ringWeight t x) = 1 / (2 * Real.pi) := by
+    rw [resting, (mode_data _ _ _ _).1, mul_pow, Real.sq_sqrt (by norm_num)]
+    unfold ringWeight
+    rw [div_pow, Real.sq_sqrt (by positivity)]
+    field_simp
+    ring
+  simp_rw [h]
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  field_simp
+
 end
 end LeanMath.Channels

@@ -1,6 +1,6 @@
 # Probability References
 
-[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 100 entries and links to 255 audited Lean declarations across nineteen modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 101 entries and links to 262 audited Lean declarations across nineteen modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
 
 ## Work with a project
 
@@ -43,6 +43,7 @@ Open **References**, select **Dynamics** or **Physics**, then select **Proofs** 
 | [Scheduled return](http://127.0.0.1:3210/?reference=return-iff) | The same sequence of scheduled times must drive each state's exact return probability to one. The resulting cycles give a unique history. Ordinary visits to a neighbourhood do not supply this premise. |
 | [Recovery](http://127.0.0.1:3210/?reference=recovery-iff) | Compare the one-way finite theorem with the two-way measurable result and the infinite-state counterexample. The decoder's worst-case error differs from uncertainty in the rule of succession. |
 | [Laplace simulation](http://127.0.0.1:3210/?reference=reversible-laplace) | An invertible clock with a hidden uniform real reproduces every finite binary word probability. Countable hidden states cannot do this. In any such deterministic realization a repeated state has probability zero. |
+| [Free particle on a ring](http://127.0.0.1:3210/?reference=free-ring) | Two periodic free modes match the stationary density and current exactly while violating the stationary reference speed cap. The [general criterion](http://127.0.0.1:3210/?reference=channel-gap) quantifies the missing hypothesis in any finite dimension. |
 | [Curvature and finite precision](http://127.0.0.1:3210/?reference=curvature) | The [research draft](../research/curvature/curvature.pdf) derives a boundary correction and a calibrated non-Gaussian profile test. Its orthogonal trial functions explain why exact certification does not provide a finite tolerance guarantee. |
 | [Bohmian comparison](http://127.0.0.1:3210/?reference=pilot) | Move the time control across the missing interval. Inner and outer starting radii admit distinct paths under the proposed gradient bound. At the density peak both equal the guided solution. The standard individual guidance law fixes one path at every nonzero radius. |
 | [Bell test](http://127.0.0.1:3210/?reference=bell) | Select **Ideal pair** for a score of 14/5. The 20-seed joint simulator uses both settings. Select **Local limit** for a score of 2 at visibility 5/7. The 28-seed model uses only local settings and a shared index. The limit applies to the specified axes, noise and setting independence. |

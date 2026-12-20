@@ -523,6 +523,23 @@ try {
       390,
     );
   }
+  for (const [id, theorem] of [
+    ["free-ring", "ring_counterexample"],
+    ["curvature", "readout_iff"],
+    ["channel-gap", "spread"],
+  ]) {
+    await page.goto(base + "/?reference=" + id, { waitUntil: "networkidle" });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390,
+    );
+    await btn("Proofs");
+    await page
+      .locator(".rfProofs pre")
+      .filter({ hasText: "theorem " + theorem })
+      .first()
+      .waitFor();
+  }
   await page.goto(base + "/?reference=pilot", { waitUntil: "networkidle" });
   await page.getByText("Two paths allowed", { exact: true }).waitFor();
   await btn("Peak ring");

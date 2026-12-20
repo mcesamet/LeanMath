@@ -9,6 +9,7 @@ This is an AI-assisted mathematical physics draft for private review. Publicatio
 | Result | Source | Main declarations |
 | --- | --- | --- |
 | Proposition 1, sharp local kinetic bound in any finite dimension | [Channels](../../Project/LeanMath/Channels.lean) | `directional`, `bound`, `gap`, `spread`, `rigidity`, `mean_alone`, `sharp` |
+| Equations (18) and (19), exact scalar criterion and normalized free-particle example | [Channels](../../Project/LeanMath/Channels.lean) | `scalar_cap_iff`, `mode_space`, `mode_free`, `mode_data`, `free_violation`, `ring_period`, `ring_counterexample` |
 | Theorem 1, finite windows and endpoint correction | [Virial](../../Project/LeanMath/Virial.lean) | `Solution`, `momentum`, `acceleration`, `physical_window` |
 | Theorem 2, calibration for the rational target | [Readout](../../Project/LeanMath/Readout.lean) | `certify`, `calibration`, `calibrated_score`, `readout_iff`, `lower_bound` |
 | Theorem 3, orthogonal near-minimizers | [Instability](../../Project/LeanMath/Instability.lean) | `orthogonal`, `ratio`, `arbitrarily_small` |
@@ -25,7 +26,7 @@ cd Project
 lake build LeanMath.Channels LeanMath.Instability LeanMath.Kinetic
 ```
 
-For the full installed-worker audit, follow the [References checks](../../docs/references.md). The worker builds and audits the fixed library. With the studio running, open [the curvature reference](http://127.0.0.1:3210/?reference=curvature) or [the kinetic bound](http://127.0.0.1:3210/?reference=channel-gap).
+For the full installed-worker audit, follow the [References checks](../../docs/references.md). The worker builds and audits the fixed library. With the studio running, open [the curvature reference](http://127.0.0.1:3210/?reference=curvature), [the ring example](http://127.0.0.1:3210/?reference=free-ring) or [the kinetic bound](http://127.0.0.1:3210/?reference=channel-gap).
 
 The PDF was built with Python 3.12.10, ReportLab 5.1.3, Matplotlib 3.11.2 and pypdf 7.4.2. To rebuild it in PowerShell from the repo root with these packages installed under `local/paper-tools`, run
 

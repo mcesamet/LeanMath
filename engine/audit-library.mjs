@@ -97,6 +97,9 @@ for (const result of [
   "Readout.readout_iff",
   "Readout.lower_bound",
   "Instability.arbitrarily_small",
+  "Channels.scalar_cap_iff",
+  "Channels.mode_free",
+  "Channels.ring_counterexample",
   "Channels.sharp",
   "Channels.spread",
 ]) {

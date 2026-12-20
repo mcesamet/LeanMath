@@ -101,6 +101,11 @@ example (B : ℝ) (h : 100 ≤ B) :
   (Instability.ratio 100 B (by norm_num) h).2
 example (k : ℝ) : Channels.Match (Channels.pair k) Channels.reference :=
   (Channels.sharp k).1
+example (t x : ℝ) :
+    Channels.K (Channels.resting Channels.ringWeight t x) () <
+      ∑ i, Channels.ρ (Channels.moving Channels.ringWeight 1 t x i) *
+        (Channels.v (Channels.moving Channels.ringWeight 1 t x i) ())^2 :=
+  ((Channels.ring_counterexample t).2 x).2
 #eval counts Bell.hits
 #eval counts Bell.localHits
 example (p : Trials.Plan) : 1000000 * Trials.count p 245 [] 49 < 39078 * 4^245 := Trials.hensen p
