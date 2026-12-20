@@ -351,3 +351,53 @@ input.rfSlider {
     padding: 9px;
   }
 }
+
+.rfLab output,
+.rfLab td {
+  font-variant-numeric: tabular-nums;
+}
+.rfLab .row,
+.rfPresets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.rfLab svg,
+.rfLab progress,
+.rfLab input.rfSlider {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  accent-color: var(--ink);
+}
+.rfLab .plain[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.rfMatrix {
+  overflow: auto;
+  margin: 16px 0;
+}
+.rfMatrix table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 13px;
+}
+.rfMatrix caption {
+  text-align: left;
+  margin-bottom: 6px;
+}
+.rfMatrix th,
+.rfMatrix td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.rfMatrix th:first-child {
+  text-align: left;
+}
+.rfLab small {
+  display: block;
+  line-height: 1.55;
+}

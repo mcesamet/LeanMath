@@ -54,6 +54,12 @@ put("implementation.json", {
       "LeanMath/Engine.lean",
       "LeanMath/Blueprints.lean",
       "LeanMath/References.lean",
+      "LeanMath/Histories.lean",
+      "LeanMath/Recovery.lean",
+      "LeanMath/TwoSided.lean",
+      "LeanMath/Limits.lean",
+      "LeanMath/Bell.lean",
+      "LeanMath/Gas.lean",
     ].map((f) => [f, readFileSync(f, "utf8")]),
   ),
 });

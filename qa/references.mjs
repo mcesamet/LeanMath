@@ -54,3 +54,61 @@ console.log(
     references.length +
     " entries and replayed the Laplace instance.",
 );
+
+import { bellTable } from "../studio/lib/physics.ts";
+
+// Compare the actual worker's enumerations with every displayed joint probability.
+const physics = execFileSync(
+  "docker",
+  [
+    "compose",
+    "exec",
+    "-T",
+    "engine",
+    "sh",
+    "-ec",
+    'export LEAN_PATH="$(cat .leanpath)"; lean -j2 -M3072 -DwarningAsError=true --stdin',
+  ],
+  {
+    input: `import LeanMath.Limits
+import LeanMath.Recovery
+import LeanMath.Bell
+import LeanMath.Gas
+open LeanMath
+def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
+  let i ← [false,true]
+  let j ← [false,true]
+  let a ← [false,true]
+  let b ← [false,true]
+  return hits i j a b
+#eval counts Bell.hits
+#eval counts Bell.localHits
+example (n : ℕ) (s : Gas.State) (h : ℝ) :
+    (Gas.step (-h))^[n] ((Gas.step h)^[n] s) = s := Gas.replay h s n
+example : Bell.score (Bell.corr Bell.born) > 2 := by rw [Bell.quantum_score]; norm_num
+example (T : TwoSided.Evolution ℝ) (h : TwoSided.Returns T) (x : ℝ) :
+    ∃! u : ℤ → ℝ, u 0 = x ∧ TwoSided.History (T.atTime 1) u :=
+  TwoSided.unique_history T h x
+example (F : ℕ → ℕ) (b : ℕ → Bool) (r : ℝ → ℕ) :
+    ¬ Histories.Realizes Histories.laplace F b r := Histories.no_countable_realization F b r
+`,
+    encoding: "utf8",
+    timeout: 150000,
+  },
+);
+const tables = physics
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => JSON.parse(line));
+for (const [index, ticks, seeds] of [
+  [0, 70, 20],
+  [1, 50, 28],
+]) {
+  assert.deepEqual(
+    tables[index].map((n) => n * (1400 / seeds)),
+    bellTable(ticks).flatMap((row) => row.counts),
+  );
+}
+console.log(
+  "Both 16-cell tables agree with Lean. Dynamics and gas examples checked.",
+);

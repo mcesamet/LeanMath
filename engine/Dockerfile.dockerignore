@@ -5,6 +5,12 @@
 !Project/LeanMath/Engine.lean
 !Project/LeanMath/Blueprints.lean
 !Project/LeanMath/References.lean
+!Project/LeanMath/Histories.lean
+!Project/LeanMath/Recovery.lean
+!Project/LeanMath/TwoSided.lean
+!Project/LeanMath/Limits.lean
+!Project/LeanMath/Bell.lean
+!Project/LeanMath/Gas.lean
 !engine/audit-library.mjs
 !Project/lakefile.toml
 !Project/lake-manifest.json

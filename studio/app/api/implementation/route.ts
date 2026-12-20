@@ -30,16 +30,26 @@ export function GET(req: Request) {
     const proofs = bundle.files['LeanMath/Blueprints.lean']
     if (typeof proofs === 'string' && bundle.blueprints === digest(proofs))
       files['LeanMath/Blueprints.lean'] = proofs
-    const reference = bundle.files['LeanMath/References.lean']
-    const audit =
-      typeof reference === 'string' &&
-      ['Engine', 'Blueprints', 'References'].every((mod) => {
-        const file = 'LeanMath/' + mod + '.lean'
-        return bundle.audit?.hashes?.[file] === digest(bundle.files[file])
-      })
-        ? bundle.audit
-        : undefined
-    if (audit) files['LeanMath/References.lean'] = reference
+    const modules = [
+      'Engine',
+      'Blueprints',
+      'References',
+      'Histories',
+      'Recovery',
+      'TwoSided',
+      'Limits',
+      'Bell',
+      'Gas',
+    ]
+    const paths = modules.map((mod) => 'LeanMath/' + mod + '.lean')
+    const audit = paths.every(
+      (file) =>
+        typeof bundle.files[file] === 'string' &&
+        bundle.audit?.hashes?.[file] === digest(bundle.files[file]),
+    )
+      ? bundle.audit
+      : undefined
+    if (audit) for (const file of paths) files[file] = bundle.files[file]
     files['brain.ts'] = readFileSync(join(process.cwd(), 'lib', 'brain.ts'), 'utf8')
     return Response.json(
       { compiler, library, workerHash, files, audit },

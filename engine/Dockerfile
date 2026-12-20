@@ -18,8 +18,15 @@ COPY --chown=node:node Project/LeanMath/Blueprints.lean LeanMath/Blueprints.lean
 RUN lake build LeanMath.Blueprints
 RUN lake exe cache get Mathlib.Analysis.SpecialFunctions.Integrals.Basic && rm -rf /home/node/.cache/mathlib
 COPY --chown=node:node Project/LeanMath/References.lean LeanMath/References.lean
+RUN lake build LeanMath.References
+COPY --chown=node:node Project/LeanMath/Histories.lean Project/LeanMath/Recovery.lean Project/LeanMath/TwoSided.lean LeanMath/
+RUN lake build LeanMath.Histories LeanMath.Recovery LeanMath.TwoSided
+COPY --chown=node:node Project/LeanMath/Limits.lean LeanMath/
+RUN lake build LeanMath.Limits
+COPY --chown=node:node Project/LeanMath/Bell.lean Project/LeanMath/Gas.lean LeanMath/
+RUN lake build LeanMath.Bell LeanMath.Gas
 COPY --chown=node:node engine/audit-library.mjs ./
-RUN lake build LeanMath.References && node audit-library.mjs
+RUN node audit-library.mjs
 COPY --chown=node:node engine/worker.mjs studio/lib/algorithm.ts studio/lib/circuit.ts ./
 ENV NODE_NO_WARNINGS=1
 CMD ["node","--experimental-strip-types","worker.mjs"]

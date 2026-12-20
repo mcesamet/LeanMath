@@ -4,7 +4,17 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
 // Build-time audit of the fixed library. No browser or project text reaches Lean.
-const modules = ["Engine", "Blueprints", "References"];
+const modules = [
+  "Engine",
+  "Blueprints",
+  "References",
+  "Histories",
+  "Recovery",
+  "TwoSided",
+  "Limits",
+  "Bell",
+  "Gas",
+];
 const declarations = [];
 const hashes = {};
 for (const mod of modules) {
@@ -20,7 +30,7 @@ for (const mod of modules) {
   }
 }
 const program =
-  "import LeanMath.References\n" +
+  modules.map((mod) => "import LeanMath." + mod + "\n").join("") +
   declarations.map((n) => "#print axioms " + n).join("\n");
 const run = spawnSync("lean", ["-j2", "-M6144", "--stdin"], {
   env: { ...process.env, LEAN_PATH: readFileSync(".leanpath", "utf8").trim() },
@@ -46,6 +56,25 @@ for (const [, name, raw] of run.stdout.matchAll(
 for (const name of declarations) assert.ok(Object.hasOwn(reports, name), name);
 assert.ok(declarations.includes("LeanMath.References.determinism"));
 assert.ok(declarations.includes("LeanMath.References.succession"));
+for (const result of [
+  "Histories.laplace_ambiguity",
+  "Histories.no_countable_realization",
+  "TwoSided.branching",
+  "Recovery.laplace_recovery",
+  "TwoSided.equivalence",
+  "TwoSided.return_iff",
+  "TwoSided.unique_history",
+  "Limits.no_revisits",
+  "Limits.reversible_laplace",
+  "Bell.no_local_model",
+  "Bell.projection_check",
+  "Bell.boundary",
+  "Bell.exact_table",
+  "Gas.replay",
+  "Gas.half_life_equivalence",
+]) {
+  assert.ok(declarations.includes("LeanMath." + result));
+}
 console.log(
   "Lean library audit passed for " + declarations.length + " declarations",
 );

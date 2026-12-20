@@ -499,6 +499,30 @@ try {
   console.log(
     "PASS reference citations, proof library, Laplace graph and live certificate",
   );
+
+  await page.goto(base + "/?reference=bell", { waitUntil: "networkidle" });
+  await page.getByText("CHSH 2.80", { exact: true }).waitFor();
+  await btn("Local limit");
+  await page.getByText("CHSH 2.00", { exact: true }).waitFor();
+  await btn("Proofs");
+  await page
+    .locator(".rfProofs pre")
+    .filter({ hasText: "theorem no_local_model" })
+    .first()
+    .waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [id, label] of [
+    ["argon", "Argon simulation"],
+    ["radon", "Decay simulation"],
+    ["bell", "Bell simulation"],
+  ]) {
+    await page.goto(base + "/?reference=" + id, { waitUntil: "networkidle" });
+    await page.getByLabel(label, { exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
     "PASS cancellation, retry, mobile layout, persistence, task tracking",

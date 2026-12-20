@@ -33,6 +33,7 @@ import {
   type Reference,
   type LibraryBundle,
 } from '../lib/references'
+import { PhysicsPanel } from './PhysicsPanel'
 import './references.css'
 
 function download(name: string, text: string) {
@@ -50,6 +51,37 @@ function External({ href, label }: { href: string; label: string }) {
       <ArrowUpRight />
     </a>
   )
+}
+const links: Record<string, string[]> = {
+  'unique-history': ['return-iff', 'branching', 'reversible-laplace', 'recovery-iff', 'bell'],
+  'return-iff': ['unique-history', 'branching', 'two-sided', 'reversible-laplace', 'no-revisits'],
+  branching: ['unique-history', 'return-iff', 'laplace-ambiguity', 'determinism'],
+  'two-sided': ['recovery-iff', 'infinite-branch', 'return-iff', 'reversible-laplace'],
+  'recovery-iff': ['recovery-bound', 'infinite-branch', 'two-sided', 'unique-history'],
+  'recovery-bound': ['recovery-iff', 'infinite-branch', 'two-sided', 'certainty'],
+  'laplace-ambiguity': [
+    'reversible-laplace',
+    'countable-limit',
+    'word-law',
+    'no-revisits',
+    'laplace',
+  ],
+  'reversible-laplace': [
+    'no-revisits',
+    'return-iff',
+    'two-sided',
+    'laplace-ambiguity',
+    'unique-history',
+  ],
+  'no-revisits': ['countable-limit', 'reversible-laplace', 'return-iff', 'laplace-ambiguity'],
+  'countable-limit': ['state-bound', 'no-revisits', 'laplace-ambiguity', 'word-law'],
+  'word-law': ['laplace-ambiguity', 'state-bound', 'countable-limit', 'no-revisits'],
+  'state-bound': ['countable-limit', 'word-law', 'laplace-ambiguity'],
+  determinism: ['bell', 'unique-history', 'laplace-ambiguity', 'recovery-iff', 'observability'],
+  bell: ['bell-state', 'bell-simulation', 'bell-noise', 'argon', 'determinism'],
+  argon: ['hidden-speed', 'radon', 'bell', 'determinism'],
+  radon: ['argon', 'bell', 'laplace-ambiguity'],
+  'hidden-speed': ['argon', 'observability', 'radon', 'bell'],
 }
 function Proofs({ entry: r, bundle }: { entry: Reference; bundle?: LibraryBundle }) {
   const [copied, copy] = useState('')
@@ -266,11 +298,12 @@ function Reader({
     : blueprints.find((b) => b.id === r.example)
   const ids = project?.citations ?? []
   const saved = ids.includes(r.id)
-  const companion =
-    r.topic === 'Dynamics'
-      ? ['determinism', 'observability', 'past', 'laplace']
+  const companion = links[r.id]
+    ? links[r.id]
+    : r.topic === 'Dynamics'
+      ? ['unique-history', 'return-iff', 'laplace-ambiguity', 'recovery-iff', 'bell']
       : isLaplace
-        ? [...laplaceIds, 'determinism', 'beta']
+        ? ['laplace-ambiguity', ...laplaceIds, 'determinism', 'beta']
         : references
             .filter((x) => x.topic === r.topic || x.example === r.id || x.id === r.example)
             .map((x) => x.id)
@@ -312,6 +345,7 @@ function Reader({
       />
       {tab === 'Read' && (
         <>
+          <PhysicsPanel id={r.id} />
           {isLaplace && (
             <>
               {valid ? (
@@ -356,9 +390,8 @@ function Reader({
             <div className="rfNote">
               <b>Scope of the proof</b>
               <p>
-                This model takes a transition function as a premise. It cannot establish the
-                physical laws of our universe. A probabilistic forecast approaching one also cannot
-                establish determinism.
+                The hypotheses refer to complete states. Observed probabilities alone cannot
+                establish that the physical world satisfies a recovery or return hypothesis.
               </p>
             </div>
           )}

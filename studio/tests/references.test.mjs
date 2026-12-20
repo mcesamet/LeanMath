@@ -63,3 +63,66 @@ test('citations are scoped to projects and validated independently of proof iden
     assert.equal(valid(db), false)
   }
 })
+
+import { argonTrace, bellTable } from '../lib/physics.ts'
+
+test('Dynamics and Physics cite distinct audited results', () => {
+  for (const [id, key] of [
+    ['unique-history', 'TwoSided.unique_history'],
+    ['return-iff', 'TwoSided.return_iff'],
+    ['branching', 'TwoSided.branching'],
+    ['two-sided', 'TwoSided.equivalence'],
+    ['recovery-iff', 'Recovery.laplace_recovery'],
+    ['laplace-ambiguity', 'Histories.no_separator'],
+    ['countable-limit', 'Histories.no_countable_realization'],
+    ['no-revisits', 'Limits.no_revisits'],
+    ['reversible-laplace', 'Limits.reversible_laplace'],
+    ['bell', 'Bell.no_local_model'],
+    ['argon', 'Gas.replay'],
+    ['radon', 'Gas.survival_ratio'],
+  ]) {
+    const r = references.find((entry) => entry.id === id)
+    assert.ok(r.proofs.includes(key))
+    assert.ok(findReferences(references, key).includes(r))
+    assert.ok(validCitations([id]))
+  }
+  const keys = new Set(references.flatMap((r) => r.proofs))
+  for (const [module, count] of Object.entries({
+    Histories: 30,
+    Recovery: 19,
+    TwoSided: 18,
+    Limits: 7,
+    Bell: 13,
+    Gas: 13,
+  })) {
+    assert.equal([...keys].filter((k) => k.startsWith(module + '.')).length, count, module)
+  }
+})
+
+test('CHSH tables preserve both marginals and cross the local limit at 5/7', () => {
+  for (let t = 0; t <= 70; t++) {
+    const rows = bellTable(t)
+    for (const {
+      counts: [a, b, c, d],
+      correlation,
+    } of rows) {
+      assert.ok([a, b, c, d].every((x) => Number.isInteger(x) && x >= 0))
+      assert.deepEqual([a + b, c + d, a + c, b + d], [700, 700, 700, 700])
+      assert.equal((a + d - b - c) / 1400, correlation)
+    }
+    const [x, y, z, w] = rows.map((r) => r.correlation)
+    assert.ok(Math.abs(x + y + z - w - t / 25) < 1e-12)
+  }
+  assert.equal(bellTable(50)[0].correlation, 3 / 7)
+  assert.throws(() => bellTable(71))
+})
+
+test('opposite velocities give different drifts in a bounded numerical trace', () => {
+  for (const v of [-1, 1]) {
+    const r = argonTrace(v, 400)
+    assert.equal(r[0], 1)
+    assert.equal(r[1], 1 + 0.0025 * (v + 0.03))
+    assert.ok(r.every((x) => Number.isFinite(x) && x > 0))
+  }
+  assert.throws(() => argonTrace(NaN, 0))
+})

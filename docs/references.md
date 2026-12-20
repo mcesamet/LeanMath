@@ -1,6 +1,6 @@
 # Probability References
 
-[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 60 entries and links to 48 audited Lean declarations across the engine, blueprint and reference modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 80 entries and links to 148 audited Lean declarations across nine modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
 
 ## Work with a project
 
@@ -34,6 +34,21 @@ The [observability result](http://127.0.0.1:3210/?reference=observability) sharp
 
 Historical context — [Stanford Encyclopedia of Philosophy, Causal Determinism](https://plato.stanford.edu/entries/determinism-causal/).
 
+## Dynamics and physics in the reader
+
+Open **References**, select **Dynamics** or **Physics**, then select **Proofs** to inspect the exact hypotheses and download the module. A certificate applies to its Lean statement. Experimental inputs, the physical interpretation of a state and browser floating-point arithmetic lie outside that certificate.
+
+| Entry | Model and scope |
+| --- | --- |
+| [Scheduled return](http://127.0.0.1:3210/?reference=return-iff) | The same sequence of scheduled times must drive each state's exact return probability to one. The resulting cycles give a unique history. Ordinary visits to a neighbourhood do not supply this premise. |
+| [Recovery](http://127.0.0.1:3210/?reference=recovery-iff) | Compare the one-way finite theorem with the two-way measurable result and the infinite-state counterexample. The decoder's worst-case error differs from uncertainty in the rule of succession. |
+| [Laplace simulation](http://127.0.0.1:3210/?reference=reversible-laplace) | An invertible clock with a hidden uniform real reproduces every finite binary word probability. Countable hidden states cannot do this. In any such deterministic realization a repeated state has probability zero. |
+| [Bell test](http://127.0.0.1:3210/?reference=bell) | Select **Ideal pair** for a score of 14/5. The 20-seed joint simulator uses both settings. Select **Local limit** for a score of 2 at visibility 5/7. The 28-seed model uses only local settings and a shared index. The limit applies to the specified axes, noise and setting independence. |
+| [Argon](http://127.0.0.1:3210/?reference=argon) | Move the time slider to compare two initial radial velocities. Lean checks the force and reversibility of the discrete update over the reals. The plot uses a reduced time step of 0.0025 and positive separations. |
+| [Radon](http://127.0.0.1:3210/?reference=radon) | Compare survival per half-life with one initial threshold. The displayed 1,024 seeds illustrate the continuous uniform model for the first ten intervals. |
+
+For experimental context see [Hensen et al., Nature (2015)](https://www.nature.com/articles/nature15759) and [Bell’s theorem](https://plato.stanford.edu/entries/bell-theorem/). The simulation computes idealized probabilities from the specified preparation and measurement postulates. It does not replay laboratory data. The [argon potential](https://web.pa.msu.edu/people/duxbury/courses/phy480/mdlecture2.pdf) and [radon half-life](https://www.epa.gov/radiation/radionuclides) supply physical context for the two gas models.
+
 ## Reproduce the proofs
 
 The independent module [References.lean](../Project/LeanMath/References.lean) imports the blueprint library and Mathlib's integral lemmas. The engine image builds it once and runs [the axiom audit](../engine/audit-library.mjs) against all library theorems. The audit requires an individual report for each declaration and permits only propext, Classical.choice and Quot.sound. The source API checks the bundled hashes. The browser never sends arbitrary Lean programs to the worker. This is a local trust model, not a signed remote attestation.
@@ -47,7 +62,9 @@ npm --prefix studio test
 node --experimental-strip-types qa/references.mjs
 ```
 
-To use the results directly from Lean, build the module with `lake build LeanMath.References` from the Project folder and import it explicitly.
+The reference test checks the installed sources and reports, replays the Laplace example and compares the reader against both exact Lean enumerations. To load the new modules from the Project folder, run `lake build LeanMath.Limits LeanMath.Recovery LeanMath.Bell LeanMath.Gas`. Limits imports Histories and TwoSided.
+
+To use the original succession results directly from Lean, build the module with `lake build LeanMath.References` from the Project folder and import it explicitly.
 
 ```lean
 import LeanMath.References
