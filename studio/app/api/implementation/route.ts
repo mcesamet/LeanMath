@@ -40,6 +40,7 @@ export function GET(req: Request) {
       'Limits',
       'Bell',
       'Gas',
+      'Trials',
     ]
     const paths = modules.map((mod) => 'LeanMath/' + mod + '.lean')
     const audit = paths.every(

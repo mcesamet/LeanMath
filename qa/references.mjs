@@ -74,6 +74,7 @@ const physics = execFileSync(
 import LeanMath.Recovery
 import LeanMath.Bell
 import LeanMath.Gas
+import LeanMath.Trials
 open LeanMath
 def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
   let i ← [false,true]
@@ -83,6 +84,8 @@ def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
   return hits i j a b
 #eval counts Bell.hits
 #eval counts Bell.localHits
+example (p : Trials.Plan) : 1000000 * Trials.count p 245 [] 49 < 39078 * 4^245 := Trials.hensen p
+example : Trials.count Trials.same 245 [] 49 = Trials.bound 245 49 := Trials.attainable _ _ _
 example (n : ℕ) (s : Gas.State) (h : ℝ) :
     (Gas.step (-h))^[n] ((Gas.step h)^[n] s) = s := Gas.replay h s n
 example : Bell.score (Bell.corr Bell.born) > 2 := by rw [Bell.quantum_score]; norm_num

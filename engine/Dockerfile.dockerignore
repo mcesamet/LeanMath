@@ -11,6 +11,7 @@
 !Project/LeanMath/Limits.lean
 !Project/LeanMath/Bell.lean
 !Project/LeanMath/Gas.lean
+!Project/LeanMath/Trials.lean
 !engine/audit-library.mjs
 !Project/lakefile.toml
 !Project/lake-manifest.json

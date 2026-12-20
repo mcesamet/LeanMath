@@ -1,6 +1,6 @@
 # Probability References
 
-[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 80 entries and links to 148 audited Lean declarations across nine modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 81 entries and links to 156 audited Lean declarations across ten modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
 
 ## Work with a project
 
@@ -44,6 +44,7 @@ Open **References**, select **Dynamics** or **Physics**, then select **Proofs** 
 | [Recovery](http://127.0.0.1:3210/?reference=recovery-iff) | Compare the one-way finite theorem with the two-way measurable result and the infinite-state counterexample. The decoder's worst-case error differs from uncertainty in the rule of succession. |
 | [Laplace simulation](http://127.0.0.1:3210/?reference=reversible-laplace) | An invertible clock with a hidden uniform real reproduces every finite binary word probability. Countable hidden states cannot do this. In any such deterministic realization a repeated state has probability zero. |
 | [Bell test](http://127.0.0.1:3210/?reference=bell) | Select **Ideal pair** for a score of 14/5. The 20-seed joint simulator uses both settings. Select **Local limit** for a score of 2 at visibility 5/7. The 28-seed model uses only local settings and a shared index. The limit applies to the specified axes, noise and setting independence. |
+| [Trial statistics](http://127.0.0.1:3210/?reference=trial-stats) | From the [published aggregate](https://arxiv.org/pdf/1508.05949#page=6) of 196 wins in 245 trials, Lean bounds the maximum local tail probability between 0.039077 and 0.039078 for fresh uniform settings. The detectors may share the entire past. This calculation idealizes the setting generators. |
 | [Argon](http://127.0.0.1:3210/?reference=argon) | Move the time slider to compare two initial radial velocities. Lean checks the force and reversibility of the discrete update over the reals. The plot uses a reduced time step of 0.0025 and positive separations. |
 | [Radon](http://127.0.0.1:3210/?reference=radon) | Compare survival per half-life with one initial threshold. The displayed 1,024 seeds illustrate the continuous uniform model for the first ten intervals. |
 
@@ -62,7 +63,7 @@ npm --prefix studio test
 node --experimental-strip-types qa/references.mjs
 ```
 
-The reference test checks the installed sources and reports, replays the Laplace example and compares the reader against both exact Lean enumerations. To load the new modules from the Project folder, run `lake build LeanMath.Limits LeanMath.Recovery LeanMath.Bell LeanMath.Gas`. Limits imports Histories and TwoSided.
+The reference test checks the installed sources and reports, replays the Laplace example and compares the reader against both exact Lean enumerations. To load the new modules from the Project folder, run `lake build LeanMath.Limits LeanMath.Recovery LeanMath.Bell LeanMath.Gas LeanMath.Trials`. Limits imports Histories and TwoSided.
 
 To use the original succession results directly from Lean, build the module with `lake build LeanMath.References` from the Project folder and import it explicitly.
 

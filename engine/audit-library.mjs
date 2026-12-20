@@ -14,6 +14,7 @@ const modules = [
   "Limits",
   "Bell",
   "Gas",
+  "Trials",
 ];
 const declarations = [];
 const hashes = {};
@@ -72,6 +73,8 @@ for (const result of [
   "Bell.exact_table",
   "Gas.replay",
   "Gas.half_life_equivalence",
+  "Trials.hensen",
+  "Trials.attainable",
 ]) {
   assert.ok(declarations.includes("LeanMath." + result));
 }

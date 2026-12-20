@@ -60,6 +60,7 @@ put("implementation.json", {
       "LeanMath/Limits.lean",
       "LeanMath/Bell.lean",
       "LeanMath/Gas.lean",
+      "LeanMath/Trials.lean",
     ].map((f) => [f, readFileSync(f, "utf8")]),
   ),
 });

@@ -25,6 +25,8 @@ COPY --chown=node:node Project/LeanMath/Limits.lean LeanMath/
 RUN lake build LeanMath.Limits
 COPY --chown=node:node Project/LeanMath/Bell.lean Project/LeanMath/Gas.lean LeanMath/
 RUN lake build LeanMath.Bell LeanMath.Gas
+COPY --chown=node:node Project/LeanMath/Trials.lean LeanMath/
+RUN lake build LeanMath.Trials
 COPY --chown=node:node engine/audit-library.mjs ./
 RUN node audit-library.mjs
 COPY --chown=node:node engine/worker.mjs studio/lib/algorithm.ts studio/lib/circuit.ts ./

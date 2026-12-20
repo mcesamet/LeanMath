@@ -78,7 +78,7 @@ const links: Record<string, string[]> = {
   'word-law': ['laplace-ambiguity', 'state-bound', 'countable-limit', 'no-revisits'],
   'state-bound': ['countable-limit', 'word-law', 'laplace-ambiguity'],
   determinism: ['bell', 'unique-history', 'laplace-ambiguity', 'recovery-iff', 'observability'],
-  bell: ['bell-state', 'bell-simulation', 'bell-noise', 'argon', 'determinism'],
+  bell: ['bell-state', 'bell-simulation', 'bell-noise', 'trial-stats', 'argon'],
   argon: ['hidden-speed', 'radon', 'bell', 'determinism'],
   radon: ['argon', 'bell', 'laplace-ambiguity'],
   'hidden-speed': ['argon', 'observability', 'radon', 'bell'],

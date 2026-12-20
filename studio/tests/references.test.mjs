@@ -78,6 +78,7 @@ test('Dynamics and Physics cite distinct audited results', () => {
     ['no-revisits', 'Limits.no_revisits'],
     ['reversible-laplace', 'Limits.reversible_laplace'],
     ['bell', 'Bell.no_local_model'],
+    ['trial-stats', 'Trials.hensen'],
     ['argon', 'Gas.replay'],
     ['radon', 'Gas.survival_ratio'],
   ]) {
@@ -94,6 +95,7 @@ test('Dynamics and Physics cite distinct audited results', () => {
     Limits: 7,
     Bell: 13,
     Gas: 13,
+    Trials: 8,
   })) {
     assert.equal([...keys].filter((k) => k.startsWith(module + '.')).length, count, module)
   }
