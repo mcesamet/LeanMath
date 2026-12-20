@@ -33,6 +33,7 @@ import {
   type Reference,
   type LibraryBundle,
 } from '../lib/references'
+import { CertaintyPanel } from './CertaintyPanel'
 import { PhysicsPanel } from './PhysicsPanel'
 import './references.css'
 
@@ -77,6 +78,111 @@ const links: Record<string, string[]> = {
   'countable-limit': ['state-bound', 'no-revisits', 'laplace-ambiguity', 'word-law'],
   'word-law': ['laplace-ambiguity', 'state-bound', 'countable-limit', 'no-revisits'],
   'state-bound': ['countable-limit', 'word-law', 'laplace-ambiguity'],
+  'laplace-horizon': [
+    'posterior-threshold',
+    'reversible-threshold',
+    'e-threshold',
+    'laplace',
+    'minimum-bits',
+  ],
+  'posterior-threshold': [
+    'laplace-horizon',
+    'diffuse-errors',
+    'e-threshold',
+    'reversible-threshold',
+  ],
+  'reversible-threshold': [
+    'laplace-horizon',
+    'laplace-ambiguity',
+    'minimum-bits',
+    'posterior-threshold',
+    'determinism',
+  ],
+  'e-threshold': [
+    'laplace-horizon',
+    'odds-curvature',
+    'three-to-one',
+    'diffuse-errors',
+    'log-budget',
+    'finite-tangent',
+  ],
+  'log-budget': [
+    'e-threshold',
+    'odds-curvature',
+    'three-to-one',
+    'diffuse-errors',
+    'finite-tangent',
+  ],
+  'finite-tangent': [
+    'e-threshold',
+    'odds-curvature',
+    'three-to-one',
+    'diffuse-errors',
+    'log-budget',
+  ],
+  'diffuse-errors': [
+    'e-threshold',
+    'odds-curvature',
+    'three-to-one',
+    'log-budget',
+    'finite-tangent',
+  ],
+  'odds-curvature': [
+    'e-threshold',
+    'three-to-one',
+    'diffuse-errors',
+    'log-budget',
+    'finite-tangent',
+  ],
+  'three-to-one': [
+    'e-threshold',
+    'odds-curvature',
+    'diffuse-errors',
+    'log-budget',
+    'finite-tangent',
+  ],
+  'bruss-odds': [
+    'e-threshold',
+    'secretary-rule',
+    'connectivity-window',
+    'diffuse-errors',
+    'odds-curvature',
+  ],
+  'secretary-rule': [
+    'e-threshold',
+    'bruss-odds',
+    'connectivity-window',
+    'diffuse-errors',
+    'odds-curvature',
+  ],
+  'connectivity-window': [
+    'e-threshold',
+    'secretary-rule',
+    'bruss-odds',
+    'diffuse-errors',
+    'odds-curvature',
+  ],
+  'minimum-bits': [
+    'motion-code',
+    'optimal-sample',
+    'e-threshold',
+    'diffuse-errors',
+    'three-to-one',
+  ],
+  'motion-code': [
+    'minimum-bits',
+    'optimal-sample',
+    'e-threshold',
+    'diffuse-errors',
+    'three-to-one',
+  ],
+  'optimal-sample': [
+    'minimum-bits',
+    'motion-code',
+    'e-threshold',
+    'diffuse-errors',
+    'three-to-one',
+  ],
   curvature: ['instability', 'profile-test', 'window', 'channel-bound', 'pilot'],
   'channel-gap': ['channel-bound', 'pilot-budget', 'curvature', 'pilot'],
   'channel-bound': ['channel-gap', 'directional-cap', 'pilot-budget', 'curvature'],
@@ -91,6 +197,7 @@ const links: Record<string, string[]> = {
   'pilot-mean': ['pilot', 'pilot-current', 'pilot-gap', 'pilot-inverse', 'pilot-budget'],
   'pilot-rays': ['pilot-worlds', 'pilot-logic', 'pilot-wave', 'pilot'],
   determinism: [
+    'reversible-threshold',
     'pilot',
     'bell',
     'unique-history',
@@ -365,6 +472,7 @@ function Reader({
       />
       {tab === 'Read' && (
         <>
+          <CertaintyPanel key={r.id} id={r.id} />
           <PhysicsPanel id={r.id} />
           {isLaplace && (
             <>

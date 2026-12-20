@@ -1,6 +1,10 @@
 # Probability References
 
-[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 101 entries and links to 262 audited Lean declarations across nineteen modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+[Open the reader](http://127.0.0.1:3210/?reference=laplace) with Studio running. The reader indexes 116 entries and links to 360 audited Lean declarations across 24 modules. Definitions, explanatory derivations and formal statements have different scopes. The code shown in **Proofs** is authoritative for the exact claim checked by Lean.
+
+## Information and thresholds
+
+[Read the mathematical exposition](thresholds.md) or compare [one expected error under two laws](http://127.0.0.1:3210/?reference=laplace-horizon). The [centered information curve](http://127.0.0.1:3210/?reference=e-threshold) and [two-risk inflection explorer](http://127.0.0.1:3210/?reference=three-to-one) use floating-point arithmetic. The **Proofs** tab shows each supporting theorem and its formal assumptions. [Information for exact recovery](http://127.0.0.1:3210/?reference=minimum-bits) relates probability of success to guaranteed identification.
 
 ## Work with a project
 

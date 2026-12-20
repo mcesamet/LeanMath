@@ -31,6 +31,10 @@ COPY --chown=node:node Project/LeanMath/Vortex.lean Project/LeanMath/Sampling.le
 RUN lake build LeanMath.Kinetic
 COPY --chown=node:node Project/LeanMath/Virial.lean Project/LeanMath/Readout.lean Project/LeanMath/Channels.lean Project/LeanMath/Instability.lean LeanMath/
 RUN lake build LeanMath.Channels LeanMath.Instability
+COPY --chown=node:node Project/LeanMath/Certainty.lean Project/LeanMath/Stopping.lean Project/LeanMath/Isolation.lean Project/LeanMath/SideInfo.lean LeanMath/
+RUN lake build LeanMath.Certainty LeanMath.Stopping LeanMath.Isolation LeanMath.SideInfo
+COPY --chown=node:node Project/LeanMath/Horizon.lean LeanMath/
+RUN lake build LeanMath.Horizon
 COPY --chown=node:node engine/audit-library.mjs ./
 RUN node audit-library.mjs
 COPY --chown=node:node engine/worker.mjs studio/lib/algorithm.ts studio/lib/circuit.ts ./

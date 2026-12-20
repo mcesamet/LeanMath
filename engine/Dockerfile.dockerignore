@@ -21,6 +21,11 @@
 !Project/LeanMath/Readout.lean
 !Project/LeanMath/Channels.lean
 !Project/LeanMath/Instability.lean
+!Project/LeanMath/Certainty.lean
+!Project/LeanMath/Stopping.lean
+!Project/LeanMath/Isolation.lean
+!Project/LeanMath/SideInfo.lean
+!Project/LeanMath/Horizon.lean
 !engine/audit-library.mjs
 !Project/lakefile.toml
 !Project/lake-manifest.json

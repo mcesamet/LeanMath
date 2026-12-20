@@ -37,7 +37,9 @@ Studio follows your system theme by default. Use the moon or sun in the header t
 
 ## Academic references
 
-[Open References](http://127.0.0.1:3210/?reference=laplace) to browse 60 probability entries, cite sources in a project or inspect the worker’s audited Lean statements. The [reader guide](docs/references.md) explains the Laplace experiment, the conditional determinism theorem and a counterexample to exact prediction from partial information.
+[When does one expected mistake give a 1/e chance of complete success?](docs/thresholds.md) covers independent errors, the shared-rate Laplace model, optimal stopping, graph connectivity and the limits of identifying a deterministic law. [Compare forecasts in Studio](http://127.0.0.1:3210/?reference=laplace-horizon) and open **Proofs** to inspect the Lean statements.
+
+[Open References](http://127.0.0.1:3210/?reference=laplace) to browse 116 probability entries, cite sources in a project or inspect the worker’s audited Lean statements. The [reader guide](docs/references.md) explains the Laplace experiment, the conditional determinism theorem and a counterexample to exact prediction from partial information.
 
 ## Reusable probability blueprints
 

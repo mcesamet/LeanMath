@@ -105,6 +105,11 @@ test('Dynamics and Physics cite distinct audited results', () => {
     Readout: 8,
     Instability: 8,
     Channels: 17,
+    Certainty: 30,
+    Stopping: 14,
+    Isolation: 8,
+    SideInfo: 19,
+    Horizon: 27,
   })) {
     assert.equal([...keys].filter((k) => k.startsWith(module + '.')).length, count, module)
   }

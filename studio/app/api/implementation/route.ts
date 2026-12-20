@@ -50,6 +50,11 @@ export function GET(req: Request) {
       'Readout',
       'Channels',
       'Instability',
+      'Certainty',
+      'Stopping',
+      'Isolation',
+      'SideInfo',
+      'Horizon',
     ]
     const paths = modules.map((mod) => 'LeanMath/' + mod + '.lean')
     const audit = paths.every(

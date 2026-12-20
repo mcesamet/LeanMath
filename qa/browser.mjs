@@ -524,6 +524,12 @@ try {
     );
   }
   for (const [id, theorem] of [
+    ["laplace-horizon", "contrast"],
+    ["posterior-threshold", "deterministic_iff"],
+    ["reversible-threshold", "still_open"],
+    ["e-threshold", "window_limit"],
+    ["three-to-one", "pair_phase"],
+    ["optimal-sample", "optimal_noise"],
     ["free-ring", "ring_counterexample"],
     ["curvature", "readout_iff"],
     ["channel-gap", "spread"],
@@ -534,12 +540,26 @@ try {
       390,
     );
     await btn("Proofs");
-    await page
-      .locator(".rfProofs pre")
-      .filter({ hasText: "theorem " + theorem })
-      .first()
-      .waitFor();
+    const proof = page.locator(".rfProofs details").filter({
+      has: page.locator("summary").filter({ hasText: "." + theorem }),
+    }).first();
+    await proof.locator("summary").waitFor();
+    if ((await proof.getAttribute("open")) === null) {
+      await proof.locator("summary").click();
+    }
+    await proof.locator("pre").filter({ hasText: "theorem " + theorem }).waitFor();
   }
+  await page.goto(base + "/?reference=laplace-horizon", { waitUntil: "networkidle" });
+  await page.getByText("49.749%", { exact: true }).waitFor();
+  await page.getByText("36.603%", { exact: true }).waitFor();
+  await btn("1 failure");
+  await page.getByText("44.444%", { exact: true }).waitFor();
+  await page.goto(base + "/?reference=three-to-one", { waitUntil: "networkidle" });
+  await btn("3 to 1");
+  await page.getByText("No interior inflection", { exact: true }).waitFor();
+  await page.goto(base + "/?reference=e-threshold", { waitUntil: "networkidle" });
+  await btn("n = 1024");
+  await page.getByText("0.367700", { exact: true }).waitFor();
   await page.goto(base + "/?reference=pilot", { waitUntil: "networkidle" });
   await page.getByText("Two paths allowed", { exact: true }).waitFor();
   await btn("Peak ring");

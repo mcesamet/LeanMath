@@ -70,6 +70,11 @@ put("implementation.json", {
       "LeanMath/Readout.lean",
       "LeanMath/Channels.lean",
       "LeanMath/Instability.lean",
+      "LeanMath/Certainty.lean",
+      "LeanMath/Stopping.lean",
+      "LeanMath/Isolation.lean",
+      "LeanMath/SideInfo.lean",
+      "LeanMath/Horizon.lean",
     ].map((f) => [f, readFileSync(f, "utf8")]),
   ),
 });

@@ -24,6 +24,11 @@ const modules = [
   "Readout",
   "Channels",
   "Instability",
+  "Certainty",
+  "Stopping",
+  "Isolation",
+  "SideInfo",
+  "Horizon",
 ];
 const declarations = [];
 const hashes = {};
@@ -102,6 +107,19 @@ for (const result of [
   "Channels.ring_counterexample",
   "Channels.sharp",
   "Channels.spread",
+  "Certainty.diffuse_iff",
+  "Certainty.curvature",
+  "Certainty.pair_phase",
+  "Stopping.odds_bound",
+  "Stopping.secretary_finite",
+  "Isolation.no_isolate",
+  "SideInfo.fixed_width",
+  "SideInfo.optimal_noise",
+  "Horizon.deterministic_iff",
+  "Horizon.fixed_shape",
+  "Horizon.hundred",
+  "Horizon.pair_iff",
+  "Horizon.still_open",
 ]) {
   assert.ok(declarations.includes("LeanMath." + result));
 }

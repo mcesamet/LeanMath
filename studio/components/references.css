@@ -460,3 +460,52 @@ input.rfSlider {
     padding: 4px 6px;
   }
 }
+
+.rfCert .row {
+  margin: 10px 0;
+  align-items: baseline;
+}
+.rfCert .rfPresets {
+  margin: 12px 0;
+  justify-content: flex-start;
+}
+.rfCert .plain {
+  padding: 6px 10px;
+}
+.rfCert small:last-child {
+  margin-top: 14px;
+}
+.rfCert output {
+  font-family: ui-monospace, monospace;
+}
+.rfCert svg {
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.rfHorizon {
+  margin: 16px 0;
+}
+.rfHorizon figcaption {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.rfTrack {
+  position: relative;
+  height: 9px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.rfTrack div {
+  height: 100%;
+  background: var(--ink);
+}
+.rfTrack::after {
+  content: '';
+  position: absolute;
+  left: 36.787944%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--ink);
+  outline: 1px solid var(--paper);
+}

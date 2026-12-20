@@ -78,7 +78,31 @@ import LeanMath.Trials
 import LeanMath.Kinetic
 import LeanMath.Instability
 import LeanMath.Channels
+import LeanMath.Certainty
+import LeanMath.Stopping
+import LeanMath.Isolation
+import LeanMath.SideInfo
+import LeanMath.Horizon
 open LeanMath
+example : Horizon.best (List.replicate 98 true) 100 = 99/199 := Horizon.hundred.1
+example (h : List Bool) : 0 < Horizon.mass Histories.laplace (h ++ [false]) :=
+  (Horizon.still_open h false).1
+example : Filter.Tendsto (fun m => Horizon.block 1 m) Filter.atTop (nhds (1/2:ℝ)) := by
+  have h := Horizon.fixed_shape 1 (by decide)
+  norm_num at h
+  exact h
+example : Certainty.gumbel 0 = (Real.exp 1)⁻¹ := Certainty.center
+example : 1 - 1/2 ≤ Certainty.slow (Real.exp 1 - 1) := by
+  rw [Certainty.slow_inverse (by linarith [Real.one_le_exp (show (0:ℝ) ≤ 1 by norm_num)]) (by norm_num)]
+  norm_num
+example : Real.exp (-1) ≤ Stopping.value (Stopping.records 1 (98+1)) :=
+  (Stopping.secretary_finite 98).choose_spec.2.2.1
+example (φ : ℝ) : ¬ ∃ t, SideInfo.Resolves φ t (3/4) := by
+  rw [SideInfo.optimal_noise]; exact lt_irrefl _
+example : SideInfo.Recoverable SideInfo.observed 2 :=
+  (SideInfo.motion_bits 2).1.mpr le_rfl
+example : Filter.Tendsto (Isolation.scale 0) Filter.atTop (nhds (1:ℝ)) := by
+  simpa using Isolation.scale_limit 0
 def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
   let i ← [false,true]
   let j ← [false,true]
