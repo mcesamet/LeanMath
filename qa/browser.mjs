@@ -523,6 +523,22 @@ try {
       390,
     );
   }
+  await page.goto(base + "/?reference=pilot", { waitUntil: "networkidle" });
+  await page.getByText("Two paths allowed", { exact: true }).waitFor();
+  await btn("Peak ring");
+  await page.getByText("Unique on the peak ring", { exact: true }).waitFor();
+  await btn("Outer");
+  await page.getByText("Two paths allowed", { exact: true }).waitFor();
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await btn("Proofs");
+  await page
+    .locator(".rfProofs pre")
+    .filter({ hasText: "theorem peak_iff" })
+    .first()
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PASS cancellation, retry, mobile layout, persistence, task tracking",

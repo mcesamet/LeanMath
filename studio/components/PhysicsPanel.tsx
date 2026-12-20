@@ -1,3 +1,4 @@
+import PilotPanel from './PilotPanel'
 import { useState } from 'react'
 import { argonTrace, bellTable } from '../lib/physics'
 
@@ -167,6 +168,7 @@ function DecayPanel() {
 }
 
 export function PhysicsPanel({ id }: { id: string }) {
+  if (id === 'pilot' || id === 'pilot-gap' || id === 'pilot-inverse') return <PilotPanel />
   if (id === 'bell' || id.startsWith('bell-')) return <BellPanel />
   if (id === 'argon' || id === 'hidden-speed') return <GasPanel />
   if (id === 'radon') return <DecayPanel />

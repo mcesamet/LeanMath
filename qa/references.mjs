@@ -75,6 +75,9 @@ import LeanMath.Recovery
 import LeanMath.Bell
 import LeanMath.Gas
 import LeanMath.Trials
+import LeanMath.Kinetic
+import LeanMath.Instability
+import LeanMath.Channels
 open LeanMath
 def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
   let i ← [false,true]
@@ -82,6 +85,22 @@ def counts (hits : Bool → Bool → Bool → Bool → ℕ) : List ℕ := do
   let a ← [false,true]
   let b ← [false,true]
   return hits i j a b
+example : Kinetic.offset (1/2,0) (1/2) = 3/8 := by
+  norm_num [Kinetic.offset, Sampling.pulse, Sampling.ramp, Kinetic.amplitude,
+    Pilot.norm2, Vortex.radius, max_def]
+example : Kinetic.allowance (1/2,0) = 9/4 := by
+  rw [Kinetic.allowance, Kinetic.gap _ (by norm_num [Pilot.norm2,Vortex.radius])]
+  norm_num [Pilot.norm2,Vortex.radius]
+example (t : ℝ) : ∃! u : Pilot.Path, Pilot.Guided u ∧ u t = (1,0) :=
+  Pilot.unique _ (by norm_num [Pilot.norm2,Vortex.radius]) t
+example (x : ℝ) : Virial.weight Readout.trap Readout.rational.A x = -2 :=
+  Readout.calibration x
+example (B : ℝ) (h : 100 ≤ B) :
+    (∫ x in -B..B, Instability.penalty 100 x) ≤
+      99/100^2 * (∫ x in -B..B, Instability.packet 100 x ^2) :=
+  (Instability.ratio 100 B (by norm_num) h).2
+example (k : ℝ) : Channels.Match (Channels.pair k) Channels.reference :=
+  (Channels.sharp k).1
 #eval counts Bell.hits
 #eval counts Bell.localHits
 example (p : Trials.Plan) : 1000000 * Trials.count p 245 [] 49 < 39078 * 4^245 := Trials.hensen p

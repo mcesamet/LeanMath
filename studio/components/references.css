@@ -401,3 +401,62 @@ input.rfSlider {
   display: block;
   line-height: 1.55;
 }
+
+.rfPilot .pilotViews,
+.rfPilot dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.rfPilot .pilotViews span,
+.rfPilot label,
+.rfPilot dt {
+  font-size: 12px;
+  font-weight: 550;
+}
+.rfPilot .pilotViews span {
+  display: block;
+  text-align: center;
+}
+.rfPilot .pilotViews svg {
+  margin: 0;
+  display: block;
+}
+.rfPilot label {
+  display: block;
+  margin-top: 20px;
+}
+.rfPilot label output {
+  float: right;
+}
+.rfPilot input.rfSlider {
+  margin: 6px 0;
+}
+.rfPilot dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.rfPilot dd {
+  margin: 5px 0 0;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.rfPilot .rfPresets button {
+  padding: 5px 10px;
+}
+@media (max-width: 640px) {
+  .rfPilot .pilotViews {
+    grid-template-columns: 1fr;
+  }
+  .rfPilot .pilotViews svg {
+    max-width: 230px;
+    margin: auto;
+  }
+  .rfPilot .rfPresets button {
+    padding: 4px 6px;
+  }
+}

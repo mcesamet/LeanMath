@@ -15,6 +15,15 @@ const modules = [
   "Bell",
   "Gas",
   "Trials",
+  "Vortex",
+  "Sampling",
+  "Pilot",
+  "Foundations",
+  "Kinetic",
+  "Virial",
+  "Readout",
+  "Channels",
+  "Instability",
 ];
 const declarations = [];
 const hashes = {};
@@ -75,6 +84,21 @@ for (const result of [
   "Gas.half_life_equivalence",
   "Trials.hensen",
   "Trials.attainable",
+  "Vortex.schrodinger",
+  "Vortex.nonlocality",
+  "Pilot.unique",
+  "Pilot.identifiability",
+  "Foundations.reverse_verdict",
+  "Kinetic.peak_iff",
+  "Kinetic.recover",
+  "Kinetic.demo_split",
+  "Virial.physical_window",
+  "Readout.certify",
+  "Readout.readout_iff",
+  "Readout.lower_bound",
+  "Instability.arbitrarily_small",
+  "Channels.sharp",
+  "Channels.spread",
 ]) {
   assert.ok(declarations.includes("LeanMath." + result));
 }

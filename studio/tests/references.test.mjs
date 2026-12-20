@@ -96,6 +96,15 @@ test('Dynamics and Physics cite distinct audited results', () => {
     Bell: 13,
     Gas: 13,
     Trials: 8,
+    Vortex: 14,
+    Sampling: 5,
+    Pilot: 18,
+    Foundations: 10,
+    Kinetic: 13,
+    Virial: 13,
+    Readout: 8,
+    Instability: 8,
+    Channels: 10,
   })) {
     assert.equal([...keys].filter((k) => k.startsWith(module + '.')).length, count, module)
   }
@@ -127,4 +136,36 @@ test('opposite velocities give different drifts in a bounded numerical trace', (
     assert.ok(r.every((x) => Number.isFinite(x) && x > 0))
   }
   assert.throws(() => argonTrace(NaN, 0))
+})
+
+import { pilotFrame } from '../lib/pilot.ts'
+test('Pilot comparison preserves radius, current budget and both sampled endpoints', () => {
+  for (let i = 50; i <= 160; i++) {
+    const r = i / 100,
+      R = r * r
+    for (let j = -10; j <= 110; j++) {
+      const t = j / 100,
+        frame = pilotFrame(r, t)
+      for (const point of [frame.guided, frame.plus, frame.minus]) {
+        assert.ok(Math.abs(point.x ** 2 + point.y ** 2 - R) < 1e-12)
+      }
+      assert.ok(frame.excess <= frame.allowance + 1e-12)
+      assert.ok(
+        Math.abs(
+          Math.hypot(frame.plus.x - frame.minus.x, frame.plus.y - frame.minus.y) - frame.separation,
+        ) < 1e-12,
+      )
+      if (j <= 0 || j >= 100 || i === 100) {
+        assert.equal(frame.separation, 0)
+        assert.ok(frame.rate === 0)
+        assert.deepEqual(frame.plus, frame.guided)
+        assert.deepEqual(frame.minus, frame.guided)
+      } else assert.ok(frame.separation > 0)
+    }
+  }
+  assert.throws(() => pilotFrame(0, 0))
+  const f = pilotFrame(0.5, 0.5)
+  assert.equal(f.phase, 3 / 8)
+  assert.equal(f.allowance, 9 / 4)
+  assert.equal(pilotFrame(1, 0.5).density, 1)
 })

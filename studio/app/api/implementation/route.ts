@@ -41,6 +41,15 @@ export function GET(req: Request) {
       'Bell',
       'Gas',
       'Trials',
+      'Vortex',
+      'Sampling',
+      'Pilot',
+      'Foundations',
+      'Kinetic',
+      'Virial',
+      'Readout',
+      'Channels',
+      'Instability',
     ]
     const paths = modules.map((mod) => 'LeanMath/' + mod + '.lean')
     const audit = paths.every(

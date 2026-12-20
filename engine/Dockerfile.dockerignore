@@ -12,6 +12,15 @@
 !Project/LeanMath/Bell.lean
 !Project/LeanMath/Gas.lean
 !Project/LeanMath/Trials.lean
+!Project/LeanMath/Vortex.lean
+!Project/LeanMath/Sampling.lean
+!Project/LeanMath/Pilot.lean
+!Project/LeanMath/Foundations.lean
+!Project/LeanMath/Kinetic.lean
+!Project/LeanMath/Virial.lean
+!Project/LeanMath/Readout.lean
+!Project/LeanMath/Channels.lean
+!Project/LeanMath/Instability.lean
 !engine/audit-library.mjs
 !Project/lakefile.toml
 !Project/lake-manifest.json

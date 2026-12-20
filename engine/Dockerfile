@@ -27,6 +27,10 @@ COPY --chown=node:node Project/LeanMath/Bell.lean Project/LeanMath/Gas.lean Lean
 RUN lake build LeanMath.Bell LeanMath.Gas
 COPY --chown=node:node Project/LeanMath/Trials.lean LeanMath/
 RUN lake build LeanMath.Trials
+COPY --chown=node:node Project/LeanMath/Vortex.lean Project/LeanMath/Sampling.lean Project/LeanMath/Pilot.lean Project/LeanMath/Foundations.lean Project/LeanMath/Kinetic.lean LeanMath/
+RUN lake build LeanMath.Kinetic
+COPY --chown=node:node Project/LeanMath/Virial.lean Project/LeanMath/Readout.lean Project/LeanMath/Channels.lean Project/LeanMath/Instability.lean LeanMath/
+RUN lake build LeanMath.Channels LeanMath.Instability
 COPY --chown=node:node engine/audit-library.mjs ./
 RUN node audit-library.mjs
 COPY --chown=node:node engine/worker.mjs studio/lib/algorithm.ts studio/lib/circuit.ts ./
